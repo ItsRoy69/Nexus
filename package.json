@@ -1,0 +1,40 @@
+{
+  "name": "nexus",
+  "private": true,
+  "description": "NEXUS: assign it, approve it, prove it. A Jira agent that plans, approves, runs and receipts deploys.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "workspaces": [
+    "packages/contracts",
+    "apps/remote",
+    "apps/forge",
+    "demo/harness"
+  ],
+  "scripts": {
+    "build": "npm run build -w @nexus/contracts && npm run build -w rovo-agent-connector-remote-backend && npm run build -w @nexus/harness",
+    "typecheck": "npm run build -w @nexus/contracts && npm run typecheck --workspaces --if-present",
+    "check": "biome check .",
+    "format": "biome check --write .",
+    "test": "npm run build -w @nexus/contracts && npm test --workspaces --if-present",
+    "test:integration": "npm run test:integration -w rovo-agent-connector-remote-backend",
+    "contracts:gen": "npm run gen -w @nexus/contracts",
+    "contracts:check": "npm run gen:check -w @nexus/contracts",
+    "go:test": "bash scripts/go.sh test",
+    "go:vet": "bash scripts/go.sh vet",
+    "go:fmt": "bash scripts/go.sh fmt",
+    "dev:secrets": "bash scripts/dev-secrets.sh",
+    "dev:up": "bash scripts/dev-up.sh",
+    "dev:down": "docker compose down",
+    "e2e": "npm run start -w @nexus/harness --"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@types/node": "^24.19.4",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

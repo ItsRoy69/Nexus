@@ -1,0 +1,8 @@
+# Allowlist for the sandbox nodes in Compose (development only). The agent refuses any job outside
+# it with NOT_ALLOWED before anything runs. Customer nodes write their own (deploy/onprem).
+kinds: [pull, start, health_check, switch_traffic, stop, run_suite, bake]
+services: [checkout, payments, regression]
+artifactSources: ["http://artifacts:8090/"]
+managers: [supervised]
+runtimes: [node, python, binary]
+maxTimeoutSec: 1800

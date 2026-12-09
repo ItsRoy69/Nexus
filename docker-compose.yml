@@ -1,0 +1,9 @@
+# Local NEXUS stack. Each owner keeps its services in its own fragment under deploy/compose.
+#   npm run dev:secrets   # once: writes .env with random secrets
+#   npm run dev:up        # builds and starts everything
+name: nexus
+include:
+  - deploy/compose/postgres.yml
+  - deploy/compose/cloud.yml
+  - deploy/compose/fleet.yml
+  - deploy/compose/nodes.yml

@@ -1,0 +1,11 @@
+# BuildKit reads this file for node-agent/Dockerfile (context: the repository root). Only what
+# the image needs is sent to the builder: never .env, node_modules or local state.
+*
+!packages/contracts/go
+!packages/contracts/schemas/CatalogEntry.schema.json
+!node-agent
+!demo/services
+node-agent/Dockerfile*
+node-agent/deploy
+demo/services/**/node_modules
+demo/services/**/__pycache__
