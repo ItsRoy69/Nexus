@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexus.dev/v1/Request.schema.json",
+  "title": "Request",
+  "type": "object",
+  "required": [
+    "taskId",
+    "siteId",
+    "issueKey",
+    "issueId",
+    "text",
+    "invocation",
+    "requester",
+    "receivedAt"
+  ],
+  "properties": {
+    "taskId": {
+      "pattern": "^tsk_[0-9A-HJKMNP-TV-Z]{26}$",
+      "type": "string"
+    },
+    "siteId": {
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9:/._-]+$",
+      "type": "string"
+    },
+    "issueKey": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Z][A-Z0-9_]{0,9}-[0-9]{1,9}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "issueId": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "text": {
+      "maxLength": 20000,
+      "type": "string"
+    },
+    "invocation": {
+      "title": "Invocation",
+      "anyOf": [
+        {
+          "const": "assign",
+          "type": "string"
+        },
+        {
+          "const": "mention",
+          "type": "string"
+        },
+        {
+          "const": "transition",
+          "type": "string"
+        },
+        {
+          "const": "chat",
+          "type": "string"
+        },
+        {
+          "const": "panel",
+          "type": "string"
+        },
+        {
+          "const": "harness",
+          "type": "string"
+        }
+      ]
+    },
+    "requester": {
+      "title": "Requester",
+      "type": "object",
+      "required": [
+        "accountId",
+        "accountType"
+      ],
+      "properties": {
+        "accountId": {
+          "minLength": 1,
+          "maxLength": 128,
+          "type": "string"
+        },
+        "accountType": {
+          "title": "AccountType",
+          "anyOf": [
+            {
+              "const": "atlassian",
+              "type": "string"
+            },
+            {
+              "const": "app",
+              "type": "string"
+            },
+            {
+              "const": "customer",
+              "type": "string"
+            },
+            {
+              "const": "unknown",
+              "type": "string"
+            }
+          ]
+        },
+        "displayName": {
+          "type": "string"
+        }
+      }
+    },
+    "receivedAt": {
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+      "type": "string"
+    }
+  }
+}

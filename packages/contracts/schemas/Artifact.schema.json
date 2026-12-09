@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexus.dev/v1/Artifact.schema.json",
+  "title": "Artifact",
+  "additionalProperties": false,
+  "type": "object",
+  "required": [
+    "type",
+    "ref",
+    "sha256"
+  ],
+  "properties": {
+    "type": {
+      "anyOf": [
+        {
+          "const": "tarball",
+          "type": "string"
+        },
+        {
+          "const": "container",
+          "type": "string"
+        }
+      ]
+    },
+    "ref": {
+      "minLength": 1,
+      "maxLength": 1024,
+      "type": "string"
+    },
+    "sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "type": "string"
+    }
+  }
+}

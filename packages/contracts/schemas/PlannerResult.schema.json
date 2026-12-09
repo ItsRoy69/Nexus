@@ -1,0 +1,435 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexus.dev/v1/PlannerResult.schema.json",
+  "title": "PlannerResult",
+  "anyOf": [
+    {
+      "title": "PlanProposal",
+      "type": "object",
+      "required": [
+        "kind",
+        "actions",
+        "summary",
+        "reasons",
+        "aliases",
+        "meta"
+      ],
+      "properties": {
+        "kind": {
+          "const": "plan",
+          "type": "string"
+        },
+        "actions": {
+          "minItems": 1,
+          "maxItems": 1,
+          "type": "array",
+          "items": {
+            "title": "Action",
+            "anyOf": [
+              {
+                "title": "DeployAction",
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "type",
+                  "service",
+                  "version",
+                  "environment",
+                  "strategy"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "deploy",
+                    "type": "string"
+                  },
+                  "service": {
+                    "pattern": "^[a-z][a-z0-9-]{1,39}$",
+                    "type": "string"
+                  },
+                  "version": {
+                    "pattern": "^[0-9A-Za-z][0-9A-Za-z.+_-]{0,63}$",
+                    "type": "string"
+                  },
+                  "environment": {
+                    "pattern": "^[a-z][a-z0-9-]{1,31}$",
+                    "type": "string"
+                  },
+                  "strategy": {
+                    "title": "DeployStrategy",
+                    "anyOf": [
+                      {
+                        "const": "canary",
+                        "type": "string"
+                      },
+                      {
+                        "const": "blue_green",
+                        "type": "string"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "title": "RunSuiteAction",
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "type",
+                  "suite",
+                  "version",
+                  "environment"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "run_suite",
+                    "type": "string"
+                  },
+                  "suite": {
+                    "pattern": "^[a-z][a-z0-9-]{1,39}$",
+                    "type": "string"
+                  },
+                  "version": {
+                    "pattern": "^[0-9A-Za-z][0-9A-Za-z.+_-]{0,63}$",
+                    "type": "string"
+                  },
+                  "environment": {
+                    "pattern": "^[a-z][a-z0-9-]{1,31}$",
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "title": "RollbackAction",
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "type",
+                  "service",
+                  "environment"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "rollback",
+                    "type": "string"
+                  },
+                  "service": {
+                    "pattern": "^[a-z][a-z0-9-]{1,39}$",
+                    "type": "string"
+                  },
+                  "environment": {
+                    "pattern": "^[a-z][a-z0-9-]{1,31}$",
+                    "type": "string"
+                  },
+                  "toVersion": {
+                    "pattern": "^[0-9A-Za-z][0-9A-Za-z.+_-]{0,63}$",
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "summary": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "title": "Reason",
+            "type": "object",
+            "required": [
+              "text"
+            ],
+            "properties": {
+              "text": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "source": {
+                "title": "SourceRef",
+                "type": "object",
+                "required": [
+                  "kind",
+                  "title"
+                ],
+                "properties": {
+                  "kind": {
+                    "title": "SourceKind",
+                    "anyOf": [
+                      {
+                        "const": "issue",
+                        "type": "string"
+                      },
+                      {
+                        "const": "link",
+                        "type": "string"
+                      },
+                      {
+                        "const": "page",
+                        "type": "string"
+                      },
+                      {
+                        "const": "freeze",
+                        "type": "string"
+                      },
+                      {
+                        "const": "runbook",
+                        "type": "string"
+                      },
+                      {
+                        "const": "settings",
+                        "type": "string"
+                      },
+                      {
+                        "const": "catalog",
+                        "type": "string"
+                      },
+                      {
+                        "const": "history",
+                        "type": "string"
+                      },
+                      {
+                        "const": "goal",
+                        "type": "string"
+                      },
+                      {
+                        "const": "fixture",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "title": "AliasApplied",
+            "type": "object",
+            "required": [
+              "from",
+              "to",
+              "field"
+            ],
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "field": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "meta": {
+          "title": "PlannerMeta",
+          "type": "object",
+          "required": [
+            "engine",
+            "attempts"
+          ],
+          "properties": {
+            "engine": {
+              "anyOf": [
+                {
+                  "const": "llm",
+                  "type": "string"
+                },
+                {
+                  "const": "rules",
+                  "type": "string"
+                }
+              ]
+            },
+            "model": {
+              "type": "string"
+            },
+            "attempts": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "inputTokens": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "outputTokens": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "Clarification",
+      "type": "object",
+      "required": [
+        "kind",
+        "question",
+        "missing",
+        "options",
+        "meta"
+      ],
+      "properties": {
+        "kind": {
+          "const": "clarify",
+          "type": "string"
+        },
+        "question": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "missing": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "title": "ClarifyMissing",
+            "anyOf": [
+              {
+                "const": "service",
+                "type": "string"
+              },
+              {
+                "const": "version",
+                "type": "string"
+              },
+              {
+                "const": "environment",
+                "type": "string"
+              },
+              {
+                "const": "work_item",
+                "type": "string"
+              },
+              {
+                "const": "split",
+                "type": "string"
+              },
+              {
+                "const": "action",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "meta": {
+          "title": "PlannerMeta",
+          "type": "object",
+          "required": [
+            "engine",
+            "attempts"
+          ],
+          "properties": {
+            "engine": {
+              "anyOf": [
+                {
+                  "const": "llm",
+                  "type": "string"
+                },
+                {
+                  "const": "rules",
+                  "type": "string"
+                }
+              ]
+            },
+            "model": {
+              "type": "string"
+            },
+            "attempts": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "inputTokens": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "outputTokens": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "Unsupported",
+      "type": "object",
+      "required": [
+        "kind",
+        "reason",
+        "meta"
+      ],
+      "properties": {
+        "kind": {
+          "const": "unsupported",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "meta": {
+          "title": "PlannerMeta",
+          "type": "object",
+          "required": [
+            "engine",
+            "attempts"
+          ],
+          "properties": {
+            "engine": {
+              "anyOf": [
+                {
+                  "const": "llm",
+                  "type": "string"
+                },
+                {
+                  "const": "rules",
+                  "type": "string"
+                }
+              ]
+            },
+            "model": {
+              "type": "string"
+            },
+            "attempts": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "inputTokens": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "outputTokens": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

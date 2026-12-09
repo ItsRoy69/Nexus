@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexus.dev/v1/ApprovalPolicyRule.schema.json",
+  "title": "ApprovalPolicyRule",
+  "type": "object",
+  "required": [
+    "id",
+    "description",
+    "match",
+    "effect",
+    "reason"
+  ],
+  "properties": {
+    "id": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "match": {
+      "title": "ApprovalPolicyMatch",
+      "type": "object",
+      "properties": {
+        "environments": {
+          "type": "array",
+          "items": {
+            "pattern": "^[a-z][a-z0-9-]{1,31}$",
+            "type": "string"
+          }
+        },
+        "actionTypes": {
+          "type": "array",
+          "items": {
+            "title": "ActionType",
+            "anyOf": [
+              {
+                "const": "deploy",
+                "type": "string"
+              },
+              {
+                "const": "run_suite",
+                "type": "string"
+              },
+              {
+                "const": "rollback",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "serviceTiers": {
+          "type": "array",
+          "items": {
+            "title": "ServiceTier",
+            "anyOf": [
+              {
+                "const": "critical",
+                "type": "string"
+              },
+              {
+                "const": "standard",
+                "type": "string"
+              },
+              {
+                "const": "low",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "services": {
+          "type": "array",
+          "items": {
+            "pattern": "^[a-z][a-z0-9-]{1,39}$",
+            "type": "string"
+          }
+        },
+        "configurationItems": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "minBlastRadius": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "minRisk": {
+          "title": "Risk",
+          "anyOf": [
+            {
+              "const": "low",
+              "type": "string"
+            },
+            {
+              "const": "medium",
+              "type": "string"
+            },
+            {
+              "const": "high",
+              "type": "string"
+            }
+          ]
+        },
+        "dependencyImpact": {
+          "anyOf": [
+            {
+              "const": "none",
+              "type": "string"
+            },
+            {
+              "const": "some",
+              "type": "string"
+            },
+            {
+              "const": "critical",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    "effect": {
+      "anyOf": [
+        {
+          "const": "auto_approve",
+          "type": "string"
+        },
+        {
+          "const": "requester",
+          "type": "string"
+        },
+        {
+          "const": "named",
+          "type": "string"
+        },
+        {
+          "const": "deny",
+          "type": "string"
+        }
+      ]
+    },
+    "approvers": {
+      "type": "array",
+      "items": {
+        "minLength": 1,
+        "maxLength": 128,
+        "type": "string"
+      }
+    },
+    "reason": {
+      "minLength": 1,
+      "type": "string"
+    }
+  }
+}

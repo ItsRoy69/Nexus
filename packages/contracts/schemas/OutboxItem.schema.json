@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexus.dev/v1/OutboxItem.schema.json",
+  "title": "OutboxItem",
+  "type": "object",
+  "required": [
+    "outboxId",
+    "issueKey",
+    "issueId",
+    "kind",
+    "body",
+    "dedupeKey",
+    "attempts",
+    "createdAt"
+  ],
+  "properties": {
+    "outboxId": {
+      "type": "string"
+    },
+    "issueKey": {
+      "type": "string"
+    },
+    "issueId": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "kind": {
+      "anyOf": [
+        {
+          "const": "receipt",
+          "type": "string"
+        },
+        {
+          "const": "approval_request",
+          "type": "string"
+        },
+        {
+          "const": "status",
+          "type": "string"
+        }
+      ]
+    },
+    "body": {
+      "type": "object",
+      "patternProperties": {
+        "^(.*)$": {}
+      }
+    },
+    "dedupeKey": {
+      "type": "string"
+    },
+    "attempts": {
+      "type": "integer"
+    },
+    "createdAt": {
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+      "type": "string"
+    }
+  }
+}

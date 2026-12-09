@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexus.dev/v1/ErrorBody.schema.json",
+  "title": "ErrorBody",
+  "type": "object",
+  "required": [
+    "error"
+  ],
+  "properties": {
+    "error": {
+      "title": "ErrorDetail",
+      "type": "object",
+      "required": [
+        "code",
+        "message",
+        "retryable"
+      ],
+      "properties": {
+        "code": {
+          "title": "ErrorCode",
+          "anyOf": [
+            {
+              "const": "INVALID",
+              "type": "string"
+            },
+            {
+              "const": "UNAUTHENTICATED",
+              "type": "string"
+            },
+            {
+              "const": "FORBIDDEN",
+              "type": "string"
+            },
+            {
+              "const": "POLICY_DENIED",
+              "type": "string"
+            },
+            {
+              "const": "NOT_FOUND",
+              "type": "string"
+            },
+            {
+              "const": "CONFLICT",
+              "type": "string"
+            },
+            {
+              "const": "RATE_LIMITED",
+              "type": "string"
+            },
+            {
+              "const": "UPSTREAM",
+              "type": "string"
+            },
+            {
+              "const": "UNAVAILABLE",
+              "type": "string"
+            }
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "details": {
+          "type": "object",
+          "patternProperties": {
+            "^(.*)$": {}
+          }
+        }
+      }
+    }
+  }
+}

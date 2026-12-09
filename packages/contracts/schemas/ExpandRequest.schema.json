@@ -1,0 +1,440 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexus.dev/v1/ExpandRequest.schema.json",
+  "title": "ExpandRequest",
+  "type": "object",
+  "required": [
+    "siteId",
+    "actions",
+    "placement",
+    "services",
+    "healthChecks"
+  ],
+  "properties": {
+    "siteId": {
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9:/._-]+$",
+      "type": "string"
+    },
+    "actions": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "title": "Action",
+        "anyOf": [
+          {
+            "title": "DeployAction",
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "type",
+              "service",
+              "version",
+              "environment",
+              "strategy"
+            ],
+            "properties": {
+              "type": {
+                "const": "deploy",
+                "type": "string"
+              },
+              "service": {
+                "pattern": "^[a-z][a-z0-9-]{1,39}$",
+                "type": "string"
+              },
+              "version": {
+                "pattern": "^[0-9A-Za-z][0-9A-Za-z.+_-]{0,63}$",
+                "type": "string"
+              },
+              "environment": {
+                "pattern": "^[a-z][a-z0-9-]{1,31}$",
+                "type": "string"
+              },
+              "strategy": {
+                "title": "DeployStrategy",
+                "anyOf": [
+                  {
+                    "const": "canary",
+                    "type": "string"
+                  },
+                  {
+                    "const": "blue_green",
+                    "type": "string"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "title": "RunSuiteAction",
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "type",
+              "suite",
+              "version",
+              "environment"
+            ],
+            "properties": {
+              "type": {
+                "const": "run_suite",
+                "type": "string"
+              },
+              "suite": {
+                "pattern": "^[a-z][a-z0-9-]{1,39}$",
+                "type": "string"
+              },
+              "version": {
+                "pattern": "^[0-9A-Za-z][0-9A-Za-z.+_-]{0,63}$",
+                "type": "string"
+              },
+              "environment": {
+                "pattern": "^[a-z][a-z0-9-]{1,31}$",
+                "type": "string"
+              }
+            }
+          },
+          {
+            "title": "RollbackAction",
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "type",
+              "service",
+              "environment"
+            ],
+            "properties": {
+              "type": {
+                "const": "rollback",
+                "type": "string"
+              },
+              "service": {
+                "pattern": "^[a-z][a-z0-9-]{1,39}$",
+                "type": "string"
+              },
+              "environment": {
+                "pattern": "^[a-z][a-z0-9-]{1,31}$",
+                "type": "string"
+              },
+              "toVersion": {
+                "pattern": "^[0-9A-Za-z][0-9A-Za-z.+_-]{0,63}$",
+                "type": "string"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "placement": {
+      "title": "PlacementChosen",
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "region",
+        "nodeIds",
+        "notBefore"
+      ],
+      "properties": {
+        "region": {
+          "type": "string"
+        },
+        "nodeIds": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "notBefore": {
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+          "type": "string"
+        }
+      }
+    },
+    "services": {
+      "type": "array",
+      "items": {
+        "title": "ServiceSpec",
+        "type": "object",
+        "required": [
+          "name",
+          "kind",
+          "runtime",
+          "port",
+          "artifacts",
+          "current"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "const": "service",
+                "type": "string"
+              },
+              {
+                "const": "suite",
+                "type": "string"
+              },
+              {
+                "const": "scheduled",
+                "type": "string"
+              }
+            ]
+          },
+          "runtime": {
+            "title": "RuntimeSpec",
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "type",
+              "manager"
+            ],
+            "properties": {
+              "type": {
+                "title": "RuntimeType",
+                "anyOf": [
+                  {
+                    "const": "auto",
+                    "type": "string"
+                  },
+                  {
+                    "const": "node",
+                    "type": "string"
+                  },
+                  {
+                    "const": "python",
+                    "type": "string"
+                  },
+                  {
+                    "const": "java",
+                    "type": "string"
+                  },
+                  {
+                    "const": "go",
+                    "type": "string"
+                  },
+                  {
+                    "const": "binary",
+                    "type": "string"
+                  },
+                  {
+                    "const": "container",
+                    "type": "string"
+                  }
+                ]
+              },
+              "manager": {
+                "title": "ProcessManager",
+                "anyOf": [
+                  {
+                    "const": "systemd",
+                    "type": "string"
+                  },
+                  {
+                    "const": "cron",
+                    "type": "string"
+                  },
+                  {
+                    "const": "container",
+                    "type": "string"
+                  },
+                  {
+                    "const": "supervised",
+                    "type": "string"
+                  }
+                ]
+              },
+              "launcher": {
+                "title": "RuntimeLauncher",
+                "anyOf": [
+                  {
+                    "const": "none",
+                    "type": "string"
+                  },
+                  {
+                    "const": "pm2",
+                    "type": "string"
+                  },
+                  {
+                    "const": "uvicorn",
+                    "type": "string"
+                  },
+                  {
+                    "const": "gunicorn",
+                    "type": "string"
+                  }
+                ]
+              },
+              "entrypoint": {
+                "type": "array",
+                "items": {
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "type": "string"
+                }
+              },
+              "env": {
+                "type": "object",
+                "patternProperties": {
+                  "^[A-Z][A-Z0-9_]{0,63}$": {
+                    "type": "string"
+                  }
+                }
+              },
+              "schedule": {
+                "maxLength": 100,
+                "type": "string"
+              }
+            }
+          },
+          "port": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "artifacts": {
+            "type": "array",
+            "items": {
+              "title": "VersionArtifact",
+              "type": "object",
+              "required": [
+                "version",
+                "artifact"
+              ],
+              "properties": {
+                "version": {
+                  "type": "string"
+                },
+                "artifact": {
+                  "title": "Artifact",
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "ref",
+                    "sha256"
+                  ],
+                  "properties": {
+                    "type": {
+                      "anyOf": [
+                        {
+                          "const": "tarball",
+                          "type": "string"
+                        },
+                        {
+                          "const": "container",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "ref": {
+                      "minLength": 1,
+                      "maxLength": 1024,
+                      "type": "string"
+                    },
+                    "sha256": {
+                      "pattern": "^[a-f0-9]{64}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "current": {
+            "type": "array",
+            "items": {
+              "title": "NodeCurrentVersion",
+              "type": "object",
+              "required": [
+                "nodeId",
+                "version"
+              ],
+              "properties": {
+                "nodeId": {
+                  "type": "string"
+                },
+                "version": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "healthChecks": {
+      "type": "array",
+      "items": {
+        "title": "ServiceHealthChecks",
+        "type": "object",
+        "required": [
+          "service",
+          "checks"
+        ],
+        "properties": {
+          "service": {
+            "type": "string"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "title": "HealthCheck",
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "path",
+                "expectStatus",
+                "probes",
+                "intervalSec",
+                "timeoutSec"
+              ],
+              "properties": {
+                "path": {
+                  "pattern": "^/[A-Za-z0-9._~/-]{0,200}$",
+                  "type": "string"
+                },
+                "expectStatus": {
+                  "minimum": 100,
+                  "maximum": 599,
+                  "type": "integer"
+                },
+                "probes": {
+                  "minimum": 1,
+                  "maximum": 10,
+                  "type": "integer"
+                },
+                "intervalSec": {
+                  "minimum": 1,
+                  "maximum": 60,
+                  "type": "integer"
+                },
+                "timeoutSec": {
+                  "minimum": 1,
+                  "maximum": 30,
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

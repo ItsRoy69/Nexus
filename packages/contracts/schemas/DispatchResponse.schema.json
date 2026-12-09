@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexus.dev/v1/DispatchResponse.schema.json",
+  "title": "DispatchResponse",
+  "type": "object",
+  "required": [
+    "dispatchId",
+    "dispatches"
+  ],
+  "properties": {
+    "dispatchId": {
+      "type": "string"
+    },
+    "dispatches": {
+      "type": "array",
+      "items": {
+        "title": "Dispatched",
+        "type": "object",
+        "required": [
+          "stepId",
+          "executionId",
+          "jobId",
+          "nodeId",
+          "attempt"
+        ],
+        "properties": {
+          "stepId": {
+            "type": "string"
+          },
+          "executionId": {
+            "type": "string"
+          },
+          "jobId": {
+            "type": "string"
+          },
+          "nodeId": {
+            "type": "string"
+          },
+          "attempt": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  }
+}

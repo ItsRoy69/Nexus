@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexus.dev/v1/ApprovalRequest.schema.json",
+  "title": "ApprovalRequest",
+  "additionalProperties": false,
+  "type": "object",
+  "required": [
+    "planId",
+    "planHash",
+    "decision"
+  ],
+  "properties": {
+    "planId": {
+      "type": "string"
+    },
+    "planHash": {
+      "pattern": "^[a-f0-9]{64}$",
+      "type": "string"
+    },
+    "decision": {
+      "title": "ApprovalDecision",
+      "anyOf": [
+        {
+          "const": "approved",
+          "type": "string"
+        },
+        {
+          "const": "rejected",
+          "type": "string"
+        }
+      ]
+    },
+    "note": {
+      "maxLength": 1000,
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexus.dev/v1/EnrolRequest.schema.json",
+  "title": "EnrolRequest",
+  "type": "object",
+  "required": [
+    "token",
+    "name",
+    "publicKeyPem",
+    "capabilities",
+    "agentVersion"
+  ],
+  "properties": {
+    "token": {
+      "minLength": 16,
+      "type": "string"
+    },
+    "name": {
+      "minLength": 1,
+      "maxLength": 64,
+      "type": "string"
+    },
+    "publicKeyPem": {
+      "type": "string"
+    },
+    "capabilities": {
+      "title": "NodeCapabilities",
+      "type": "object",
+      "required": [
+        "managers",
+        "runtimes",
+        "traffic",
+        "os",
+        "arch"
+      ],
+      "properties": {
+        "managers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "runtimes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "traffic": {
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        },
+        "arch": {
+          "type": "string"
+        }
+      }
+    },
+    "agentVersion": {
+      "type": "string"
+    }
+  }
+}

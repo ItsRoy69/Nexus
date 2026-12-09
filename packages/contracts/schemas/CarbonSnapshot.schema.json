@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexus.dev/v1/CarbonSnapshot.schema.json",
+  "title": "CarbonSnapshot",
+  "type": "object",
+  "required": [
+    "source",
+    "fetchedAt",
+    "replay",
+    "zones"
+  ],
+  "properties": {
+    "source": {
+      "type": "string"
+    },
+    "fetchedAt": {
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+      "type": "string"
+    },
+    "replay": {
+      "type": "boolean"
+    },
+    "zones": {
+      "type": "object",
+      "patternProperties": {
+        "^(.*)$": {
+          "type": "array",
+          "items": {
+            "title": "CarbonPoint",
+            "type": "object",
+            "required": [
+              "at",
+              "intensity_gPerKWh"
+            ],
+            "properties": {
+              "at": {
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+                "type": "string"
+              },
+              "intensity_gPerKWh": {
+                "minimum": 0,
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

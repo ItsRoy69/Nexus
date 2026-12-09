@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexus.dev/v1/EnrolmentTokenResponse.schema.json",
+  "title": "EnrolmentTokenResponse",
+  "type": "object",
+  "required": [
+    "token",
+    "expiresAt",
+    "fleetUrl",
+    "caFingerprint",
+    "installCommand"
+  ],
+  "properties": {
+    "token": {
+      "type": "string"
+    },
+    "expiresAt": {
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+      "type": "string"
+    },
+    "fleetUrl": {
+      "type": "string"
+    },
+    "caFingerprint": {
+      "pattern": "^sha256:[a-f0-9]{64}$",
+      "type": "string"
+    },
+    "installCommand": {
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,898 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexus.dev/v1/WorkContext.schema.json",
+  "title": "WorkContext",
+  "type": "object",
+  "required": [
+    "contextId",
+    "siteId",
+    "issue",
+    "triggerText",
+    "links",
+    "freezes",
+    "freezeErrors",
+    "runbooks",
+    "residency",
+    "goals",
+    "sources",
+    "inaccessible",
+    "unread",
+    "budget",
+    "readAt",
+    "origin"
+  ],
+  "properties": {
+    "contextId": {
+      "pattern": "^ctx_[0-9A-HJKMNP-TV-Z]{26}$",
+      "type": "string"
+    },
+    "siteId": {
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9:/._-]+$",
+      "type": "string"
+    },
+    "issue": {
+      "title": "WorkItem",
+      "type": "object",
+      "required": [
+        "key",
+        "id",
+        "projectKey",
+        "summary",
+        "descriptionText",
+        "descriptionTruncated",
+        "issueType",
+        "status",
+        "statusCategory",
+        "priority",
+        "labels",
+        "components",
+        "fixVersions",
+        "dueDate",
+        "updatedAt",
+        "url",
+        "reporterAccountId",
+        "componentLeads"
+      ],
+      "properties": {
+        "key": {
+          "pattern": "^[A-Z][A-Z0-9_]{0,9}-[0-9]{1,9}$",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[0-9]{1,18}$",
+          "type": "string"
+        },
+        "projectKey": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "descriptionText": {
+          "type": "string"
+        },
+        "descriptionTruncated": {
+          "type": "boolean"
+        },
+        "issueType": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "statusCategory": {
+          "title": "StatusCategory",
+          "anyOf": [
+            {
+              "const": "new",
+              "type": "string"
+            },
+            {
+              "const": "indeterminate",
+              "type": "string"
+            },
+            {
+              "const": "done",
+              "type": "string"
+            }
+          ]
+        },
+        "priority": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fixVersions": {
+          "type": "array",
+          "items": {
+            "title": "FixVersion",
+            "type": "object",
+            "required": [
+              "name",
+              "releaseDate"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "releaseDate": {
+                "anyOf": [
+                  {
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "dueDate": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "updatedAt": {
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "reporterAccountId": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "componentLeads": {
+          "type": "array",
+          "items": {
+            "minLength": 1,
+            "maxLength": 128,
+            "type": "string"
+          }
+        }
+      }
+    },
+    "triggerText": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "title": "IssueLink",
+        "type": "object",
+        "required": [
+          "key",
+          "relation",
+          "summary",
+          "issueType",
+          "status",
+          "statusCategory",
+          "priority",
+          "labels",
+          "isOpenIncident",
+          "url"
+        ],
+        "properties": {
+          "key": {
+            "pattern": "^[A-Z][A-Z0-9_]{0,9}-[0-9]{1,9}$",
+            "type": "string"
+          },
+          "relation": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "issueType": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "statusCategory": {
+            "title": "StatusCategory",
+            "anyOf": [
+              {
+                "const": "new",
+                "type": "string"
+              },
+              {
+                "const": "indeterminate",
+                "type": "string"
+              },
+              {
+                "const": "done",
+                "type": "string"
+              }
+            ]
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "isOpenIncident": {
+            "type": "boolean"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "freezes": {
+      "type": "array",
+      "items": {
+        "title": "Freeze",
+        "type": "object",
+        "required": [
+          "service",
+          "environment",
+          "from",
+          "to",
+          "reason",
+          "timeZone",
+          "source"
+        ],
+        "properties": {
+          "service": {
+            "description": "A service name, or \"*\" for every service",
+            "type": "string"
+          },
+          "environment": {
+            "description": "An environment name, or \"*\"",
+            "type": "string"
+          },
+          "from": {
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+            "type": "string"
+          },
+          "to": {
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "source": {
+            "title": "SourceRef",
+            "type": "object",
+            "required": [
+              "kind",
+              "title"
+            ],
+            "properties": {
+              "kind": {
+                "title": "SourceKind",
+                "anyOf": [
+                  {
+                    "const": "issue",
+                    "type": "string"
+                  },
+                  {
+                    "const": "link",
+                    "type": "string"
+                  },
+                  {
+                    "const": "page",
+                    "type": "string"
+                  },
+                  {
+                    "const": "freeze",
+                    "type": "string"
+                  },
+                  {
+                    "const": "runbook",
+                    "type": "string"
+                  },
+                  {
+                    "const": "settings",
+                    "type": "string"
+                  },
+                  {
+                    "const": "catalog",
+                    "type": "string"
+                  },
+                  {
+                    "const": "history",
+                    "type": "string"
+                  },
+                  {
+                    "const": "goal",
+                    "type": "string"
+                  },
+                  {
+                    "const": "fixture",
+                    "type": "string"
+                  }
+                ]
+              },
+              "title": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "freezeErrors": {
+      "type": "array",
+      "items": {
+        "title": "FreezeError",
+        "type": "object",
+        "required": [
+          "row",
+          "message",
+          "environment",
+          "source"
+        ],
+        "properties": {
+          "row": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "environment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "title": "SourceRef",
+            "type": "object",
+            "required": [
+              "kind",
+              "title"
+            ],
+            "properties": {
+              "kind": {
+                "title": "SourceKind",
+                "anyOf": [
+                  {
+                    "const": "issue",
+                    "type": "string"
+                  },
+                  {
+                    "const": "link",
+                    "type": "string"
+                  },
+                  {
+                    "const": "page",
+                    "type": "string"
+                  },
+                  {
+                    "const": "freeze",
+                    "type": "string"
+                  },
+                  {
+                    "const": "runbook",
+                    "type": "string"
+                  },
+                  {
+                    "const": "settings",
+                    "type": "string"
+                  },
+                  {
+                    "const": "catalog",
+                    "type": "string"
+                  },
+                  {
+                    "const": "history",
+                    "type": "string"
+                  },
+                  {
+                    "const": "goal",
+                    "type": "string"
+                  },
+                  {
+                    "const": "fixture",
+                    "type": "string"
+                  }
+                ]
+              },
+              "title": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "runbooks": {
+      "type": "array",
+      "items": {
+        "title": "Runbook",
+        "type": "object",
+        "required": [
+          "service",
+          "healthChecks",
+          "source"
+        ],
+        "properties": {
+          "service": {
+            "type": "string"
+          },
+          "healthChecks": {
+            "type": "array",
+            "items": {
+              "title": "HealthCheck",
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "path",
+                "expectStatus",
+                "probes",
+                "intervalSec",
+                "timeoutSec"
+              ],
+              "properties": {
+                "path": {
+                  "pattern": "^/[A-Za-z0-9._~/-]{0,200}$",
+                  "type": "string"
+                },
+                "expectStatus": {
+                  "minimum": 100,
+                  "maximum": 599,
+                  "type": "integer"
+                },
+                "probes": {
+                  "minimum": 1,
+                  "maximum": 10,
+                  "type": "integer"
+                },
+                "intervalSec": {
+                  "minimum": 1,
+                  "maximum": 60,
+                  "type": "integer"
+                },
+                "timeoutSec": {
+                  "minimum": 1,
+                  "maximum": 30,
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "source": {
+            "title": "SourceRef",
+            "type": "object",
+            "required": [
+              "kind",
+              "title"
+            ],
+            "properties": {
+              "kind": {
+                "title": "SourceKind",
+                "anyOf": [
+                  {
+                    "const": "issue",
+                    "type": "string"
+                  },
+                  {
+                    "const": "link",
+                    "type": "string"
+                  },
+                  {
+                    "const": "page",
+                    "type": "string"
+                  },
+                  {
+                    "const": "freeze",
+                    "type": "string"
+                  },
+                  {
+                    "const": "runbook",
+                    "type": "string"
+                  },
+                  {
+                    "const": "settings",
+                    "type": "string"
+                  },
+                  {
+                    "const": "catalog",
+                    "type": "string"
+                  },
+                  {
+                    "const": "history",
+                    "type": "string"
+                  },
+                  {
+                    "const": "goal",
+                    "type": "string"
+                  },
+                  {
+                    "const": "fixture",
+                    "type": "string"
+                  }
+                ]
+              },
+              "title": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "residency": {
+      "title": "Residency",
+      "type": "object",
+      "required": [
+        "allowedRegions",
+        "matchedLabels"
+      ],
+      "properties": {
+        "allowedRegions": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "matchedLabels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "goals": {
+      "type": "array",
+      "items": {
+        "title": "SettingsGoal",
+        "type": "object",
+        "required": [
+          "name",
+          "carbonFocus"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "carbonFocus": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "title": "SourceRef",
+        "type": "object",
+        "required": [
+          "kind",
+          "title"
+        ],
+        "properties": {
+          "kind": {
+            "title": "SourceKind",
+            "anyOf": [
+              {
+                "const": "issue",
+                "type": "string"
+              },
+              {
+                "const": "link",
+                "type": "string"
+              },
+              {
+                "const": "page",
+                "type": "string"
+              },
+              {
+                "const": "freeze",
+                "type": "string"
+              },
+              {
+                "const": "runbook",
+                "type": "string"
+              },
+              {
+                "const": "settings",
+                "type": "string"
+              },
+              {
+                "const": "catalog",
+                "type": "string"
+              },
+              {
+                "const": "history",
+                "type": "string"
+              },
+              {
+                "const": "goal",
+                "type": "string"
+              },
+              {
+                "const": "fixture",
+                "type": "string"
+              }
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "inaccessible": {
+      "type": "array",
+      "items": {
+        "title": "InaccessibleSource",
+        "type": "object",
+        "required": [
+          "ref",
+          "status"
+        ],
+        "properties": {
+          "ref": {
+            "title": "SourceRef",
+            "type": "object",
+            "required": [
+              "kind",
+              "title"
+            ],
+            "properties": {
+              "kind": {
+                "title": "SourceKind",
+                "anyOf": [
+                  {
+                    "const": "issue",
+                    "type": "string"
+                  },
+                  {
+                    "const": "link",
+                    "type": "string"
+                  },
+                  {
+                    "const": "page",
+                    "type": "string"
+                  },
+                  {
+                    "const": "freeze",
+                    "type": "string"
+                  },
+                  {
+                    "const": "runbook",
+                    "type": "string"
+                  },
+                  {
+                    "const": "settings",
+                    "type": "string"
+                  },
+                  {
+                    "const": "catalog",
+                    "type": "string"
+                  },
+                  {
+                    "const": "history",
+                    "type": "string"
+                  },
+                  {
+                    "const": "goal",
+                    "type": "string"
+                  },
+                  {
+                    "const": "fixture",
+                    "type": "string"
+                  }
+                ]
+              },
+              "title": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              }
+            }
+          },
+          "status": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "unread": {
+      "type": "array",
+      "items": {
+        "title": "SourceRef",
+        "type": "object",
+        "required": [
+          "kind",
+          "title"
+        ],
+        "properties": {
+          "kind": {
+            "title": "SourceKind",
+            "anyOf": [
+              {
+                "const": "issue",
+                "type": "string"
+              },
+              {
+                "const": "link",
+                "type": "string"
+              },
+              {
+                "const": "page",
+                "type": "string"
+              },
+              {
+                "const": "freeze",
+                "type": "string"
+              },
+              {
+                "const": "runbook",
+                "type": "string"
+              },
+              {
+                "const": "settings",
+                "type": "string"
+              },
+              {
+                "const": "catalog",
+                "type": "string"
+              },
+              {
+                "const": "history",
+                "type": "string"
+              },
+              {
+                "const": "goal",
+                "type": "string"
+              },
+              {
+                "const": "fixture",
+                "type": "string"
+              }
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "budget": {
+      "title": "ContextBudget",
+      "type": "object",
+      "required": [
+        "calls",
+        "elapsedMs",
+        "exhausted"
+      ],
+      "properties": {
+        "calls": {
+          "type": "integer"
+        },
+        "elapsedMs": {
+          "type": "integer"
+        },
+        "exhausted": {
+          "type": "boolean"
+        }
+      }
+    },
+    "readAt": {
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+      "type": "string"
+    },
+    "origin": {
+      "anyOf": [
+        {
+          "const": "jira",
+          "type": "string"
+        },
+        {
+          "const": "fixture",
+          "type": "string"
+        }
+      ]
+    }
+  }
+}

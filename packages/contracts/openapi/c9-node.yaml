@@ -1,0 +1,215 @@
+openapi: 3.1.0
+info:
+  title: NEXUS C9 · Node protocol (node → fleet)
+  version: 1.2.0
+  summary: How a node agent enrols, takes signed jobs, reports events and heartbeats. Nodes only dial out.
+  description: |
+    Served by `services/fleet` on `FLEET_NODE_ADDR` (default `:8443`) at `FLEET_NODE_API_URL`, TLS 1.3
+    only. The shapes are the JSON Schemas in `../schemas/`; the rules are in
+    `packages/contracts/README.md` § C9.
+
+    - **Server identity:** the fleet's server certificate is issued by the fleet CA. The node pins that
+      CA by `caFingerprint` (`sha256:` + hex SHA-256 of the CA certificate's SubjectPublicKeyInfo, from
+      the enrolment token answer) before it sends anything.
+    - **Node identity (mTLS):** every route except enrolment and the health check needs the client
+      certificate issued at enrolment: ECDSA P-256, CN = `nodeId`, URI SAN `spiffe://nexus/node/<nodeId>`,
+      30-day validity. The fleet checks the chain to its CA, that CN and SAN agree, and that the node
+      exists, is not revoked, and presents its current, unexpired certificate (serial compared in constant
+      time). A failure is 401 `UNAUTHENTICATED`. Certificates are revoked when the site is
+      deleted or the same name re-enrols. The private key never leaves the node.
+    - **Jobs** are Ed25519-signed over canonical JSON (RFC 8785). The node verifies them against the
+      `fleetSigningKeys` it pinned at enrolment and refuses them with the codes in the README.
+    - **Bodies:** `application/json` only (415), at most 4 MiB (413), decoded strictly (unknown fields
+      are 400 `INVALID`). Errors are `ErrorBody`; unexpected failures are a generic 503 `UNAVAILABLE`.
+servers:
+  - url: https://fleet:8443
+    description: Compose network (development); in general `FLEET_NODE_API_URL`
+security:
+  - nodeCertificate: []
+paths:
+  /node/v1/healthz:
+    get:
+      operationId: nodeApiHealthz
+      summary: Liveness over TLS (no client certificate)
+      security: []
+      responses:
+        "200":
+          description: The process is up.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ok" }
+
+  /node/v1/enrol:
+    post:
+      operationId: enrol
+      summary: Exchange a one-time token and a public key for a node identity
+      description: |
+        Server TLS only (no client certificate); plain HTTP is 403. At most 10 attempts a minute per
+        client address (429 with `Retry-After: 60`).
+
+        - **Site token** (`nxe_…`, from C8 `POST /fleet/v1/sites/{siteId}/enrolment-tokens`): works once,
+          before it expires; only for the pinned name when one was set (403 otherwise). Enrolling a name
+          that already exists in the site revokes the older node.
+        - **Bootstrap token** (`FLEET_BOOTSTRAP_TOKEN`, development only): enrols only the sandbox nodes
+          named in the fleet's sandbox file (403 for any other name). Re-enrolling a sandbox name keeps its
+          `nodeId` and replaces its certificate.
+
+        An unknown, used or expired token is a generic 401, whatever the reason.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "../schemas/EnrolRequest.schema.json" }
+      responses:
+        "200":
+          description: The node identity, its client certificate and the fleet's signing keys.
+          content:
+            application/json:
+              schema: { $ref: "../schemas/EnrolResponse.schema.json" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+        "429":
+          description: "`RATE_LIMITED` (retryable)."
+          headers:
+            Retry-After:
+              schema: { type: string, const: "60" }
+          content:
+            application/json:
+              schema: { $ref: "../schemas/ErrorBody.schema.json" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /node/v1/jobs/next:
+    get:
+      operationId: nextJob
+      summary: Long-poll for this node's next job
+      description: |
+        Returns the oldest queued job for the calling node, exactly as signed, and marks it delivered.
+        A delivered job is never delivered again: if this answer is lost, the job ends `timed_out` at
+        `notAfter` + 30 s and the orchestrator decides what to do.
+      parameters:
+        - name: wait
+          in: query
+          required: false
+          description: Seconds to wait for a job before answering 204.
+          schema: { type: integer, minimum: 0, maximum: 25, default: 25 }
+      responses:
+        "200":
+          description: "One signed job, sent with `Cache-Control: no-store`."
+          content:
+            application/json:
+              schema: { $ref: "../schemas/SignedJob.schema.json" }
+        "204":
+          description: No job within `wait` seconds.
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /node/v1/jobs/{jobId}/events:
+    parameters:
+      - name: jobId
+        in: path
+        required: true
+        schema: { type: string, pattern: "^[A-Za-z0-9_-]{1,100}$" }
+    post:
+      operationId: jobEvents
+      summary: Report a job's events (stored first, then turned into run events)
+      description: |
+        1 to 200 events per batch, `seq` from 1 per job, at most 500 lines per event. Repeats are dropped
+        by `(jobId, seq)`, so a node resends until it gets 204. Lines, messages, error codes and output
+        are redacted before they are stored. The first final event (`succeeded`, `failed`, `rejected`,
+        `canceled`) becomes the attempt's `ToolResult`; a final report that arrives after the fleet already
+        recorded a result (timeout, node offline, withdrawn) is kept as a log line, never as a second
+        result. 404 when the job is not this node's or no longer exists (its site was deleted); the node
+        should then drop those events.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "../schemas/NodeEventBatch.schema.json" }
+      responses:
+        "204":
+          description: Stored (or repeats).
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404":
+          description: "`NOT_FOUND`: no such job for this node."
+          content:
+            application/json:
+              schema: { $ref: "../schemas/ErrorBody.schema.json" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /node/v1/heartbeat:
+    post:
+      operationId: heartbeat
+      summary: Report status, load and services (every 10 s)
+      description: |
+        A node with an outstanding job and no heartbeat for 30 s is offline: every outstanding job ends
+        `unknown` (uncertain), and undelivered ones are withdrawn so a returning node never runs them.
+        The answer carries the fleet's time (E7.8), the drain flag, and `cancelJobIds`: delivered jobs of
+        canceled runs that the node should stop (finish or undo the step, then report `canceled`), for up
+        to an hour after the cancel, at most 100.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "../schemas/HeartbeatRequest.schema.json" }
+      responses:
+        "200":
+          description: The fleet's instructions.
+          content:
+            application/json:
+              schema: { $ref: "../schemas/HeartbeatResponse.schema.json" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+components:
+  securitySchemes:
+    nodeCertificate:
+      type: mutualTLS
+      description: The client certificate the fleet CA issued to this node at enrolment.
+  schemas:
+    Ok:
+      type: object
+      required: [ok]
+      properties:
+        ok: { const: true }
+  responses:
+    Invalid:
+      description: "`INVALID`: the request does not match the contract or a rule."
+      content:
+        application/json:
+          schema: { $ref: "../schemas/ErrorBody.schema.json" }
+    Unauthenticated:
+      description: "`UNAUTHENTICATED`: no valid node certificate, or (enrolment) the token is not valid, was used or has expired."
+      content:
+        application/json:
+          schema: { $ref: "../schemas/ErrorBody.schema.json" }
+    Forbidden:
+      description: "`FORBIDDEN`: plain HTTP, a bootstrap enrolment for a name outside the sandbox file, or a token pinned to another name."
+      content:
+        application/json:
+          schema: { $ref: "../schemas/ErrorBody.schema.json" }
+    TooLarge:
+      description: "`INVALID`: the body is over 4 MiB."
+      content:
+        application/json:
+          schema: { $ref: "../schemas/ErrorBody.schema.json" }
+    UnsupportedMediaType:
+      description: "`INVALID`: the body is not `application/json`."
+      content:
+        application/json:
+          schema: { $ref: "../schemas/ErrorBody.schema.json" }
+    Unavailable:
+      description: "`UNAVAILABLE` (retryable): the database or another dependency failed; details are only logged."
+      content:
+        application/json:
+          schema: { $ref: "../schemas/ErrorBody.schema.json" }

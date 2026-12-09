@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexus.dev/v1/ServiceSpec.schema.json",
+  "title": "ServiceSpec",
+  "type": "object",
+  "required": [
+    "name",
+    "kind",
+    "runtime",
+    "port",
+    "artifacts",
+    "current"
+  ],
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "kind": {
+      "anyOf": [
+        {
+          "const": "service",
+          "type": "string"
+        },
+        {
+          "const": "suite",
+          "type": "string"
+        },
+        {
+          "const": "scheduled",
+          "type": "string"
+        }
+      ]
+    },
+    "runtime": {
+      "title": "RuntimeSpec",
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "type",
+        "manager"
+      ],
+      "properties": {
+        "type": {
+          "title": "RuntimeType",
+          "anyOf": [
+            {
+              "const": "auto",
+              "type": "string"
+            },
+            {
+              "const": "node",
+              "type": "string"
+            },
+            {
+              "const": "python",
+              "type": "string"
+            },
+            {
+              "const": "java",
+              "type": "string"
+            },
+            {
+              "const": "go",
+              "type": "string"
+            },
+            {
+              "const": "binary",
+              "type": "string"
+            },
+            {
+              "const": "container",
+              "type": "string"
+            }
+          ]
+        },
+        "manager": {
+          "title": "ProcessManager",
+          "anyOf": [
+            {
+              "const": "systemd",
+              "type": "string"
+            },
+            {
+              "const": "cron",
+              "type": "string"
+            },
+            {
+              "const": "container",
+              "type": "string"
+            },
+            {
+              "const": "supervised",
+              "type": "string"
+            }
+          ]
+        },
+        "launcher": {
+          "title": "RuntimeLauncher",
+          "anyOf": [
+            {
+              "const": "none",
+              "type": "string"
+            },
+            {
+              "const": "pm2",
+              "type": "string"
+            },
+            {
+              "const": "uvicorn",
+              "type": "string"
+            },
+            {
+              "const": "gunicorn",
+              "type": "string"
+            }
+          ]
+        },
+        "entrypoint": {
+          "type": "array",
+          "items": {
+            "minLength": 1,
+            "maxLength": 512,
+            "type": "string"
+          }
+        },
+        "env": {
+          "type": "object",
+          "patternProperties": {
+            "^[A-Z][A-Z0-9_]{0,63}$": {
+              "type": "string"
+            }
+          }
+        },
+        "schedule": {
+          "maxLength": 100,
+          "type": "string"
+        }
+      }
+    },
+    "port": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "title": "VersionArtifact",
+        "type": "object",
+        "required": [
+          "version",
+          "artifact"
+        ],
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "artifact": {
+            "title": "Artifact",
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "type",
+              "ref",
+              "sha256"
+            ],
+            "properties": {
+              "type": {
+                "anyOf": [
+                  {
+                    "const": "tarball",
+                    "type": "string"
+                  },
+                  {
+                    "const": "container",
+                    "type": "string"
+                  }
+                ]
+              },
+              "ref": {
+                "minLength": 1,
+                "maxLength": 1024,
+                "type": "string"
+              },
+              "sha256": {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "current": {
+      "type": "array",
+      "items": {
+        "title": "NodeCurrentVersion",
+        "type": "object",
+        "required": [
+          "nodeId",
+          "version"
+        ],
+        "properties": {
+          "nodeId": {
+            "type": "string"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

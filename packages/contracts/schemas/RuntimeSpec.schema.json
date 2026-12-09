@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexus.dev/v1/RuntimeSpec.schema.json",
+  "title": "RuntimeSpec",
+  "additionalProperties": false,
+  "type": "object",
+  "required": [
+    "type",
+    "manager"
+  ],
+  "properties": {
+    "type": {
+      "title": "RuntimeType",
+      "anyOf": [
+        {
+          "const": "auto",
+          "type": "string"
+        },
+        {
+          "const": "node",
+          "type": "string"
+        },
+        {
+          "const": "python",
+          "type": "string"
+        },
+        {
+          "const": "java",
+          "type": "string"
+        },
+        {
+          "const": "go",
+          "type": "string"
+        },
+        {
+          "const": "binary",
+          "type": "string"
+        },
+        {
+          "const": "container",
+          "type": "string"
+        }
+      ]
+    },
+    "manager": {
+      "title": "ProcessManager",
+      "anyOf": [
+        {
+          "const": "systemd",
+          "type": "string"
+        },
+        {
+          "const": "cron",
+          "type": "string"
+        },
+        {
+          "const": "container",
+          "type": "string"
+        },
+        {
+          "const": "supervised",
+          "type": "string"
+        }
+      ]
+    },
+    "launcher": {
+      "title": "RuntimeLauncher",
+      "anyOf": [
+        {
+          "const": "none",
+          "type": "string"
+        },
+        {
+          "const": "pm2",
+          "type": "string"
+        },
+        {
+          "const": "uvicorn",
+          "type": "string"
+        },
+        {
+          "const": "gunicorn",
+          "type": "string"
+        }
+      ]
+    },
+    "entrypoint": {
+      "type": "array",
+      "items": {
+        "minLength": 1,
+        "maxLength": 512,
+        "type": "string"
+      }
+    },
+    "env": {
+      "type": "object",
+      "patternProperties": {
+        "^[A-Z][A-Z0-9_]{0,63}$": {
+          "type": "string"
+        }
+      }
+    },
+    "schedule": {
+      "maxLength": 100,
+      "type": "string"
+    }
+  }
+}

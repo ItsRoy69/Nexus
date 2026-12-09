@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexus.dev/v1/HealthCheck.schema.json",
+  "title": "HealthCheck",
+  "additionalProperties": false,
+  "type": "object",
+  "required": [
+    "path",
+    "expectStatus",
+    "probes",
+    "intervalSec",
+    "timeoutSec"
+  ],
+  "properties": {
+    "path": {
+      "pattern": "^/[A-Za-z0-9._~/-]{0,200}$",
+      "type": "string"
+    },
+    "expectStatus": {
+      "minimum": 100,
+      "maximum": 599,
+      "type": "integer"
+    },
+    "probes": {
+      "minimum": 1,
+      "maximum": 10,
+      "type": "integer"
+    },
+    "intervalSec": {
+      "minimum": 1,
+      "maximum": 60,
+      "type": "integer"
+    },
+    "timeoutSec": {
+      "minimum": 1,
+      "maximum": 30,
+      "type": "integer"
+    }
+  }
+}

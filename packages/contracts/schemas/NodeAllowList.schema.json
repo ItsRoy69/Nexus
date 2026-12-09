@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexus.dev/v1/NodeAllowList.schema.json",
+  "title": "NodeAllowList",
+  "type": "object",
+  "required": [
+    "kinds",
+    "services",
+    "artifactSources",
+    "managers",
+    "runtimes",
+    "maxTimeoutSec"
+  ],
+  "properties": {
+    "kinds": {
+      "type": "array",
+      "items": {
+        "title": "StepKind",
+        "anyOf": [
+          {
+            "const": "pull",
+            "type": "string"
+          },
+          {
+            "const": "start",
+            "type": "string"
+          },
+          {
+            "const": "health_check",
+            "type": "string"
+          },
+          {
+            "const": "switch_traffic",
+            "type": "string"
+          },
+          {
+            "const": "stop",
+            "type": "string"
+          },
+          {
+            "const": "run_suite",
+            "type": "string"
+          },
+          {
+            "const": "bake",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "services": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "artifactSources": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "managers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "runtimes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "maxTimeoutSec": {
+      "minimum": 1,
+      "type": "integer"
+    }
+  }
+}

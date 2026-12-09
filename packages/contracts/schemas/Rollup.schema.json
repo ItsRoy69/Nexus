@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexus.dev/v1/Rollup.schema.json",
+  "title": "Rollup",
+  "type": "object",
+  "required": [
+    "projectKey",
+    "fixVersion",
+    "totals",
+    "services"
+  ],
+  "properties": {
+    "projectKey": {
+      "type": "string"
+    },
+    "fixVersion": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "totals": {
+      "title": "RollupTotals",
+      "type": "object",
+      "required": [
+        "requests",
+        "succeeded",
+        "failed",
+        "rolledBack",
+        "rejected",
+        "canceled",
+        "gCO2e",
+        "savedGCO2e"
+      ],
+      "properties": {
+        "requests": {
+          "type": "integer"
+        },
+        "succeeded": {
+          "type": "integer"
+        },
+        "failed": {
+          "type": "integer"
+        },
+        "rolledBack": {
+          "type": "integer"
+        },
+        "rejected": {
+          "type": "integer"
+        },
+        "canceled": {
+          "type": "integer"
+        },
+        "gCO2e": {
+          "type": "number"
+        },
+        "savedGCO2e": {
+          "type": "number"
+        }
+      }
+    },
+    "services": {
+      "type": "array",
+      "items": {
+        "title": "RollupService",
+        "type": "object",
+        "required": [
+          "service",
+          "environment",
+          "version",
+          "outcome",
+          "at"
+        ],
+        "properties": {
+          "service": {
+            "type": "string"
+          },
+          "environment": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "anyOf": [
+              {
+                "const": "succeeded",
+                "type": "string"
+              },
+              {
+                "const": "failed",
+                "type": "string"
+              },
+              {
+                "const": "rolled_back",
+                "type": "string"
+              },
+              {
+                "const": "rejected",
+                "type": "string"
+              },
+              {
+                "const": "canceled",
+                "type": "string"
+              },
+              {
+                "const": "expired",
+                "type": "string"
+              },
+              {
+                "const": "noop",
+                "type": "string"
+              }
+            ]
+          },
+          "at": {
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,482 @@
+openapi: 3.1.0
+info:
+  title: NEXUS C8 · Fleet API (cloud → fleet)
+  version: 1.2.0
+  summary: The cloud orchestrator's interface to the fleet. The fleet reports facts only; the orchestrator decides (D16).
+  description: |
+    Served by `services/fleet` on `FLEET_HTTP_ADDR` (default `:8081`), plain HTTP on the private
+    network only. The shapes are the JSON Schemas in `../schemas/`; the rules are in
+    `packages/contracts/README.md` § C8.
+
+    - **Auth:** every route except the health checks needs `Authorization: Bearer $FLEET_SERVICE_TOKEN`
+      (compared in constant time). A missing or wrong token gets 401 `UNAUTHENTICATED` with
+      `WWW-Authenticate: Bearer realm="nexus-fleet"`.
+    - **Bodies:** `application/json` only (415 otherwise), at most 4 MiB (413), decoded strictly:
+      unknown fields, trailing data and fractional numbers (D27) are 400 `INVALID`.
+    - **Errors:** `ErrorBody` with the nine shared codes. Every 409 `CONFLICT` carries `details.reason`.
+      Unexpected server failures are a generic 503 `UNAVAILABLE` (`retryable: true`); the cause is only logged.
+    - **Wrong method** on a known path is 405 `INVALID` with an `Allow` header; an unknown path is 404 `NOT_FOUND`.
+servers:
+  - url: http://fleet:8081
+    description: Compose network (development)
+security:
+  - bearerAuth: []
+tags:
+  - name: health
+  - name: nodes
+  - name: runs
+  - name: sites
+paths:
+  /healthz:
+    get:
+      tags: [health]
+      operationId: healthz
+      summary: Liveness (no auth)
+      security: []
+      responses:
+        "200":
+          description: The process is up.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ok" }
+  /fleet/v1/healthz:
+    get:
+      tags: [health]
+      operationId: fleetHealthz
+      summary: Liveness under the API prefix (no auth)
+      security: []
+      responses:
+        "200":
+          description: The process is up.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ok" }
+  /fleet/v1/readyz:
+    get:
+      tags: [health]
+      operationId: fleetReadyz
+      summary: Readiness (no auth); pings Postgres with a 2 s timeout
+      description: Not in the README table; an addition for orchestration health checks.
+      security: []
+      responses:
+        "200":
+          description: The database is reachable.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ok" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /fleet/v1/nodes:
+    get:
+      tags: [nodes]
+      operationId: listNodes
+      summary: The shared sandbox nodes plus the site's enrolled nodes
+      description: |
+        Revoked nodes are left out. `status` is `offline` when the last heartbeat is more than 30 s
+        old (or there was none), `draining` when the node is drained or reports draining, otherwise
+        `online`. Sandbox nodes appear only after they have enrolled. `services` lists the entries for
+        this site (and, for enrolled nodes, entries without a site).
+      parameters:
+        - name: siteId
+          in: query
+          required: true
+          schema: { $ref: "#/components/schemas/SiteId" }
+      responses:
+        "200":
+          description: The nodes, ordered by name.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NodeList" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /fleet/v1/expand:
+    post:
+      tags: [runs]
+      operationId: expand
+      summary: Expand a plan into deterministic steps (pure, D17)
+      description: |
+        Same input, same steps, byte for byte. A plan has exactly one action (D20, E4.4). 400 `INVALID`
+        when a version has no artifact, a node is listed twice, a health path is not a plain path, a
+        rollback has no `toVersion`, and similar.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "../schemas/ExpandRequest.schema.json" }
+      responses:
+        "200":
+          description: The steps.
+          content:
+            application/json:
+              schema: { $ref: "../schemas/ExpandResponse.schema.json" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /fleet/v1/runs:
+    post:
+      tags: [runs]
+      operationId: createRun
+      summary: Create a run (idempotent by runId)
+      description: |
+        The fleet re-expands the plan and recomputes `PlanHash(actions, steps, chosen)`. The run starts
+        `queued` (behind the `siteId/service/environment` lock, the per-site cap or the fleet-wide cap,
+        with a 1-based FIFO `queuePosition`), `scheduled` (before `notBefore`) or `ready`. Run events are
+        then posted to `callbackUrl` (see the `runEvent` callback).
+
+        409 reasons: `plan_hash_mismatch` (with `details.fleetPlanHash`), `run_id_reused` (same runId,
+        different request), `node_not_available` (a chosen node is unknown, revoked, or not enrolled for
+        this site and environment; `details.nodeId`), `site_deleting` (retryable).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "../schemas/CreateRunRequest.schema.json" }
+      responses:
+        "201":
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: "../schemas/Run.schema.json" }
+        "200":
+          description: A repeat of an earlier identical request; the run as it is now.
+          content:
+            application/json:
+              schema: { $ref: "../schemas/Run.schema.json" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+      callbacks:
+        runEvent:
+          "{$request.body#/callbackUrl}":
+            post:
+              summary: One run event (fleet → cloud)
+              description: |
+                Delivered at least once, in `seq` order per run (one event in flight per run), retried
+                with backoff 1 s doubling to 60 s until a 2xx, for up to an hour; redirects are not
+                followed. The cloud verifies the HMAC, stores, then drops repeats by `(runId, seq)`.
+              security: []
+              parameters:
+                - name: X-Nexus-Timestamp
+                  in: header
+                  required: true
+                  description: Unix seconds; the receiver rejects values more than 300 s old.
+                  schema: { type: string, pattern: "^[0-9]{1,12}$" }
+                - name: X-Nexus-Signature
+                  in: header
+                  required: true
+                  description: '`sha256=` + hex HMAC-SHA256(RUN_EVENTS_HMAC_SECRET, "<timestamp>.<raw body>").'
+                  schema: { type: string, pattern: "^sha256=[0-9a-f]{64}$" }
+              requestBody:
+                required: true
+                content:
+                  application/json:
+                    schema: { $ref: "../schemas/RunEvent.schema.json" }
+              responses:
+                "2XX":
+                  description: Stored (or a repeat); the fleet moves to the run's next event.
+                default:
+                  description: Anything else is retried with backoff.
+
+  /fleet/v1/runs/{runId}:
+    parameters:
+      - $ref: "#/components/parameters/RunId"
+    get:
+      tags: [runs]
+      operationId: getRun
+      summary: A run with its step states
+      responses:
+        "200":
+          description: The run.
+          content:
+            application/json:
+              schema: { $ref: "../schemas/Run.schema.json" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /fleet/v1/runs/{runId}/dispatch:
+    parameters:
+      - $ref: "#/components/parameters/RunId"
+    post:
+      tags: [runs]
+      operationId: dispatch
+      summary: Sign one job per step and queue it for its node (D16; idempotent by dispatchId)
+      description: |
+        Only when the run is `ready`, `active` or `canceling` (compensate steps only while canceling).
+        Each job is Ed25519-signed over canonical JSON with `FLEET_SIGNING_SEED`; `notAfter` =
+        issue time + 60 s + the step's `timeoutSec`. A repeat with the same `dispatchId` and request
+        returns the first answer.
+
+        409 reasons (with `details.stepId` where one step is at fault): `dispatch_id_reused`,
+        `run_not_dispatchable`, `invalid_attempt`, `duplicate_step`, `unknown_step`, `run_canceling`,
+        `step_in_flight`, `step_succeeded`, `step_skipped`, `wrong_attempt` (the attempt is not the next
+        one), `attempts_exhausted` (attempt above the step's `maxAttempts`), `dependencies_not_done`,
+        `node_not_available` (the step's node is unknown or revoked; `details.nodeId`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "../schemas/DispatchRequest.schema.json" }
+      responses:
+        "202":
+          description: The jobs are queued for their nodes.
+          content:
+            application/json:
+              schema: { $ref: "../schemas/DispatchResponse.schema.json" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /fleet/v1/runs/{runId}/start-now:
+    parameters:
+      - $ref: "#/components/parameters/RunId"
+    post:
+      tags: [runs]
+      operationId: startNow
+      summary: Move a scheduled run's notBefore to now
+      description: The body is optional and ignored. 409 `not_scheduled` unless the run is `scheduled`.
+      responses:
+        "200":
+          description: The run (`ready`, or `queued` when a lock or cap holds it).
+          content:
+            application/json:
+              schema: { $ref: "../schemas/Run.schema.json" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /fleet/v1/runs/{runId}/cancel:
+    parameters:
+      - $ref: "#/components/parameters/RunId"
+    post:
+      tags: [runs]
+      operationId: cancelRun
+      summary: Stop forward work; the orchestrator then compensates and closes
+      description: |
+        Status becomes `canceling`. Jobs not yet delivered are withdrawn (each gets a `canceled`
+        `step.result` with `sideEffects.applied: "no"`); nodes with delivered jobs are told to stop them
+        through the heartbeat answer. Idempotent while canceling. 409 `run_closed` for a closed run.
+        The reason is redacted before it is stored.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "../schemas/CancelRunRequest.schema.json" }
+      responses:
+        "200":
+          description: The run.
+          content:
+            application/json:
+              schema: { $ref: "../schemas/Run.schema.json" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /fleet/v1/runs/{runId}/close:
+    parameters:
+      - $ref: "#/components/parameters/RunId"
+    post:
+      tags: [runs]
+      operationId: closeRun
+      summary: Record the orchestrator's decided outcome and release the lock and caps
+      description: |
+        Idempotent for the same outcome. Pending steps become `skipped`; the next queued runs
+        are admitted. 409 reasons: `steps_in_flight` (`details.stepIds`; cancel and wait for their
+        results first), `already_closed` (closed with a different outcome).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "../schemas/CloseRunRequest.schema.json" }
+      responses:
+        "200":
+          description: The closed run.
+          content:
+            application/json:
+              schema: { $ref: "../schemas/Run.schema.json" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /fleet/v1/sites/{siteId}/sandbox:
+    parameters:
+      - $ref: "#/components/parameters/SiteId"
+    post:
+      tags: [sites]
+      operationId: attachSandbox
+      summary: Attach the shared sandbox to a site (safe to repeat)
+      description: |
+        Records the site's demo services and baseline (at most 100 services and 200 baseline entries).
+        The fleet does not deploy the baseline itself (D16). 409 `site_deleting` (retryable) while a
+        delete of the site still runs (E7.7).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "../schemas/SandboxRequest.schema.json" }
+      responses:
+        "200":
+          description: The sandbox nodes as this site sees them.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SandboxNodes" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /fleet/v1/sites/{siteId}/enrolment-tokens:
+    parameters:
+      - $ref: "#/components/parameters/SiteId"
+    post:
+      tags: [sites]
+      operationId: createEnrolmentToken
+      summary: Issue a one-time node enrolment token (60 s to 24 h)
+      description: |
+        The token (`nxe_` + 32 random bytes, base64url) is returned once; only its SHA-256 is stored.
+        It works once, before it expires, and only for the pinned `name` when one is given. The answer
+        carries the CA fingerprint and a ready install command. 409 `site_deleting` (retryable).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "../schemas/EnrolmentTokenRequest.schema.json" }
+      responses:
+        "200":
+          description: The token, its expiry, the CA fingerprint and the install command.
+          content:
+            application/json:
+              schema: { $ref: "../schemas/EnrolmentTokenResponse.schema.json" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /fleet/v1/sites/{siteId}:
+    parameters:
+      - $ref: "#/components/parameters/SiteId"
+    delete:
+      tags: [sites]
+      operationId: deleteSite
+      summary: Delete everything the fleet holds for a site (idempotent)
+      description: |
+        First (one transaction): mark the site deleting, revoke its nodes' certificates, withdraw its
+        undelivered jobs. Then (one transaction): delete its runs, enrolment tokens, nodes and the site,
+        and admit queued runs of other sites. Attach, new runs and new tokens get a retryable 409
+        `site_deleting` meanwhile. Run events not yet delivered for the deleted runs are dropped.
+      responses:
+        "204":
+          description: Deleted, or nothing to delete.
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: The shared service token `FLEET_SERVICE_TOKEN`.
+  parameters:
+    RunId:
+      name: runId
+      in: path
+      required: true
+      schema: { type: string, pattern: "^[A-Za-z0-9_-]{1,100}$" }
+    SiteId:
+      name: siteId
+      in: path
+      required: true
+      description: The Jira site ID; send it percent-encoded (it may contain `/` or `:`).
+      schema: { $ref: "#/components/schemas/SiteId" }
+  schemas:
+    SiteId:
+      type: string
+      pattern: "^[A-Za-z0-9:/._-]{1,200}$"
+    Ok:
+      type: object
+      required: [ok]
+      properties:
+        ok: { const: true }
+    NodeList:
+      type: object
+      required: [items]
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items: { $ref: "../schemas/NodeInfo.schema.json" }
+    SandboxNodes:
+      type: object
+      required: [nodes]
+      additionalProperties: false
+      properties:
+        nodes:
+          type: array
+          items: { $ref: "../schemas/NodeInfo.schema.json" }
+  responses:
+    Invalid:
+      description: "`INVALID`: the request does not match the contract or a rule."
+      content:
+        application/json:
+          schema: { $ref: "../schemas/ErrorBody.schema.json" }
+    Unauthenticated:
+      description: "`UNAUTHENTICATED`: the bearer token is missing or wrong."
+      headers:
+        WWW-Authenticate:
+          schema: { type: string, const: 'Bearer realm="nexus-fleet"' }
+      content:
+        application/json:
+          schema: { $ref: "../schemas/ErrorBody.schema.json" }
+    NotFound:
+      description: "`NOT_FOUND`: no such run."
+      content:
+        application/json:
+          schema: { $ref: "../schemas/ErrorBody.schema.json" }
+    Conflict:
+      description: "`CONFLICT` with `details.reason` (see the operation). Retryable only for `site_deleting`."
+      content:
+        application/json:
+          schema: { $ref: "../schemas/ErrorBody.schema.json" }
+    TooLarge:
+      description: "`INVALID`: the body is over 4 MiB."
+      content:
+        application/json:
+          schema: { $ref: "../schemas/ErrorBody.schema.json" }
+    UnsupportedMediaType:
+      description: "`INVALID`: the body is not `application/json`."
+      content:
+        application/json:
+          schema: { $ref: "../schemas/ErrorBody.schema.json" }
+    Unavailable:
+      description: "`UNAVAILABLE` (retryable): the database or another dependency failed; details are only logged."
+      content:
+        application/json:
+          schema: { $ref: "../schemas/ErrorBody.schema.json" }

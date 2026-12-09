@@ -1,0 +1,672 @@
+openapi: 3.1.0
+info:
+  title: NEXUS C2 · Panel API (Forge → cloud)
+  version: 1.0.0
+  summary: What the Forge app's panels call on the cloud service. The site and the acting account come only from the verified token.
+  description: |
+    Served by `apps/remote` under `/panel/v1` (port 8080 in the container). The shapes are the JSON
+    Schemas in `../schemas/`; the rules are in `packages/contracts/README.md` § C2.
+
+    - **Auth:** every panel route authenticates first, before its parameters or body are read. Forge
+      sends `Authorization: Bearer <FIT>` (verified against the Forge JWKS: signature, `iss`, `aud`,
+      expiry) plus `x-forge-oauth-system` and, when a user is acting, `x-forge-oauth-user`. With
+      `NEXUS_TEST_MODE=1` only (refused in production), `Authorization: Bearer nexus-test.…` test tokens
+      signed with `NEXUS_TEST_TOKEN_SECRET` are accepted instead. A missing, expired or wrongly signed
+      token is 401 `UNAUTHENTICATED` whatever else is wrong with the request. Tokens are used for the
+      request only and never stored.
+    - **Site isolation:** `siteId` and the acting account are never read from a body or query. Another
+      site's IDs answer 404 `NOT_FOUND`, the same as unknown ones (E12.2).
+    - **Bodies:** `application/json`, at most 1 MiB (413), checked strictly against the schema: unknown
+      fields are 400 `INVALID`.
+    - **Errors:** `ErrorBody` with the shared codes. Every 409 `CONFLICT` carries `details.reason`.
+      `UPSTREAM` (502) means the fleet or Jira didn't answer; an unexpected failure is a generic 503
+      `UNAVAILABLE` (`retryable: true`) and its cause is only logged (codes, never messages or ticket text).
+    - **Paging:** `limit` is 1–200 (default 50); `nextCursor` is opaque and `null` on the last page.
+    - **Comments:** the issue-state and approval calls lend their system token so the site's waiting
+      Jira comments get posted (for at most 2 s, best effort).
+
+    Also served by the same process, documented elsewhere: `POST /forge/v1/lifecycle` (C3),
+    `POST /internal/v1/run-events` (the C8 run-event webhook, HMAC), the A2A JSON-RPC endpoint
+    `POST /a2a/json-rpc` and its public agent card `GET /.well-known/agent-card.json` (C1,
+    `docs/a2a-notes.md`).
+servers:
+  - url: http://localhost:8080
+    description: Local compose (`deploy/compose/cloud.yml`, bound to 127.0.0.1)
+  - url: https://{host}
+    description: The public cloud host (`NEXUS_HOST`), listed in the Forge manifest's remotes
+    variables:
+      host:
+        default: nexus.example.com
+security:
+  - forgeInvocationToken: []
+tags:
+  - name: health
+  - name: issues
+  - name: approvals
+  - name: tasks
+  - name: settings
+  - name: nodes
+  - name: ledger
+  - name: outbox
+  - name: test
+paths:
+  /healthz:
+    get:
+      tags: [health]
+      operationId: healthz
+      summary: Liveness (no auth)
+      security: []
+      responses:
+        "200":
+          description: The process is up.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ok" }
+  /readyz:
+    get:
+      tags: [health]
+      operationId: readyz
+      summary: Readiness (no auth)
+      description: Migrations applied and Postgres answering.
+      security: []
+      responses:
+        "200":
+          description: Ready.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ok" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /panel/v1/issues/{issueKey}:
+    get:
+      tags: [issues]
+      operationId: getIssueState
+      summary: Everything the issue panel shows for one work item
+      description: |
+        The latest task for the work item, its plan, run and receipts, shaped for the viewer: approval
+        controls only for someone who may decide. Works without a user token (read only).
+      parameters:
+        - $ref: "#/components/parameters/IssueKey"
+      responses:
+        "200":
+          description: The work item's state.
+          content:
+            application/json:
+              schema: { $ref: "../schemas/IssueState.schema.json" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404":
+          description: "`NOT_FOUND`: NEXUS never worked on this work item (or it belongs to another site)."
+          content:
+            application/json:
+              schema: { $ref: "../schemas/ErrorBody.schema.json" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /panel/v1/approvals:
+    post:
+      tags: [approvals]
+      operationId: decide
+      summary: Approve or reject a plan
+      description: |
+        Needs a user token. The decision is bound to the plan hash the person saw. Idempotent: the same
+        decision by the same person returns the first result (E1.7). An approval re-checks policy and
+        change freezes before anything runs; a failed re-check rejects the plan instead (fail closed).
+
+        403 `FORBIDDEN` reasons: `not_approver`, `self_approval` (the requester on production).
+        409 `CONFLICT` reasons: `plan_changed` (the hash no longer matches), `plan_expired`,
+        `already_decided` (someone decided differently), `not_waiting`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "../schemas/ApprovalRequest.schema.json" }
+      responses:
+        "200":
+          description: The recorded decision.
+          content:
+            application/json:
+              schema: { $ref: "../schemas/Approval.schema.json" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /panel/v1/runs/{runId}/start-now:
+    post:
+      tags: [tasks]
+      operationId: startNow
+      summary: Start a scheduled run now instead of at its greener time
+      description: |
+        Needs a user token: the requester, an approver for the environment or a Jira admin. The run keeps
+        its approved plan. 409 `not_scheduled` when the run isn't waiting for its start time.
+      parameters:
+        - $ref: "#/components/parameters/RunId"
+      responses:
+        "200":
+          description: The work item's state after the change.
+          content:
+            application/json:
+              schema: { $ref: "../schemas/IssueState.schema.json" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /panel/v1/tasks/{taskId}/cancel:
+    post:
+      tags: [tasks]
+      operationId: cancelTask
+      summary: Cancel a request
+      description: |
+        Needs a user token: the requester, an approver or a Jira admin (E7.9). Before a run starts the
+        task simply ends `canceled`; during a run the fleet stops and whatever applied is compensated
+        (E7.10). Repeating a cancel that is already under way is harmless. The body is optional and
+        may only carry `reason`. 409 reasons: `finished`, `finishing`.
+      parameters:
+        - $ref: "#/components/parameters/TaskId"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CancelRequest" }
+      responses:
+        "200":
+          description: The task after the cancel was recorded.
+          content:
+            application/json:
+              schema: { $ref: "../schemas/TaskSummary.schema.json" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /panel/v1/tasks:
+    get:
+      tags: [tasks]
+      operationId: listTasks
+      summary: The site's tasks, newest first
+      parameters:
+        - name: state
+          in: query
+          schema: { $ref: "../schemas/TaskState.schema.json" }
+        - name: issueKey
+          in: query
+          schema: { $ref: "#/components/schemas/IssueKey" }
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: One page of tasks.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TaskPage" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /panel/v1/settings:
+    get:
+      tags: [settings]
+      operationId: getSettings
+      summary: The site's settings
+      description: A site with no saved settings gets the safe defaults (version 0).
+      responses:
+        "200":
+          description: The settings.
+          content:
+            application/json:
+              schema: { $ref: "../schemas/SiteSettings.schema.json" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+    put:
+      tags: [settings]
+      operationId: putSettings
+      summary: Replace the site's settings (Jira admins only)
+      description: |
+        Optimistic concurrency: send the `version` you loaded. A stale `version` is 409 with
+        `details.reason: stale_version`; the saved settings come back with the next version.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "../schemas/SiteSettings.schema.json" }
+      responses:
+        "200":
+          description: The saved settings.
+          content:
+            application/json:
+              schema: { $ref: "../schemas/SiteSettings.schema.json" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /panel/v1/nodes:
+    get:
+      tags: [nodes]
+      operationId: listNodes
+      summary: The site's nodes and the shared sandbox nodes, from the fleet
+      responses:
+        "200":
+          description: The nodes.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NodeList" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "502": { $ref: "#/components/responses/Upstream" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /panel/v1/nodes/enrolment-tokens:
+    post:
+      tags: [nodes]
+      operationId: createEnrolmentToken
+      summary: A one-time enrolment token for a new node (Jira admins only)
+      description: The token is shown once and never stored by the cloud service.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "../schemas/EnrolmentTokenRequest.schema.json" }
+      responses:
+        "200":
+          description: The token and how to use it.
+          content:
+            application/json:
+              schema: { $ref: "../schemas/EnrolmentTokenResponse.schema.json" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "502": { $ref: "#/components/responses/Upstream" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /panel/v1/sandbox/attach:
+    post:
+      tags: [nodes]
+      operationId: attachSandbox
+      summary: Attach the shared sandbox nodes to the site
+      description: |
+        Needs a user token. Safe to repeat. When the fleet doesn't answer, the failure is kept in
+        `settings.sandbox.lastError` and the call answers 502 `UPSTREAM` (retryable): retry (E9.1).
+      responses:
+        "200":
+          description: The settings with the sandbox attached, and the nodes.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AttachResult" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "502": { $ref: "#/components/responses/Upstream" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /panel/v1/demo/attach:
+    post:
+      tags: [nodes]
+      operationId: attachDemo
+      summary: Load the demo pack (Jira admins only)
+      description: |
+        Saves the demo settings (catalog, regions, approval rules with `approverAccountId` as the
+        production approver) and attaches the sandbox nodes. Safe to repeat. When the fleet doesn't
+        answer, the settings are still saved, `nodes` is empty and `settings.sandbox.lastError` says why.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "../schemas/DemoAttachRequest.schema.json" }
+      responses:
+        "200":
+          description: The saved settings and the nodes.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AttachResult" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /panel/v1/receipts/{receiptId}:
+    get:
+      tags: [ledger]
+      operationId: getReceipt
+      summary: One receipt
+      parameters:
+        - $ref: "#/components/parameters/ReceiptId"
+      responses:
+        "200":
+          description: The receipt.
+          content:
+            application/json:
+              schema: { $ref: "../schemas/Receipt.schema.json" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /panel/v1/deployments:
+    get:
+      tags: [ledger]
+      operationId: listDeployments
+      summary: The site's receipts, newest first
+      description: |
+        Every filter is optional (`?limit=1` alone returns the newest receipt). `from` and `to` are UTC
+        ISO timestamps (`Z`); `from` is inclusive, `to` is exclusive, and `from` must be before `to`.
+      parameters:
+        - name: projectKey
+          in: query
+          schema: { type: string, pattern: "^[A-Z][A-Z0-9_]{0,9}$" }
+        - name: service
+          in: query
+          schema: { type: string, maxLength: 100 }
+        - name: environment
+          in: query
+          schema: { type: string, maxLength: 100 }
+        - name: outcome
+          in: query
+          schema:
+            type: string
+            enum: [succeeded, failed, rolled_back, rejected, canceled, expired, noop]
+        - name: from
+          in: query
+          schema: { type: string, format: date-time }
+        - name: to
+          in: query
+          schema: { type: string, format: date-time }
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: One page of receipt summaries.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReceiptSummaryPage" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /panel/v1/rollup:
+    get:
+      tags: [ledger]
+      operationId: rollup
+      summary: Totals for a project, optionally one fix version
+      parameters:
+        - name: projectKey
+          in: query
+          required: true
+          schema: { type: string, pattern: "^[A-Z][A-Z0-9_]{0,9}$" }
+        - name: fixVersion
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: The roll-up.
+          content:
+            application/json:
+              schema: { $ref: "../schemas/Rollup.schema.json" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /panel/v1/feed:
+    get:
+      tags: [ledger]
+      operationId: feed
+      summary: The site's full receipts, oldest first (for export and audit)
+      parameters:
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: One page of receipts.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReceiptPage" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /panel/v1/ledger/verify:
+    get:
+      tags: [ledger]
+      operationId: verifyChain
+      summary: Re-check the site's receipt chain (hashes, links and signatures)
+      responses:
+        "200":
+          description: The result.
+          content:
+            application/json:
+              schema: { $ref: "../schemas/ChainVerification.schema.json" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /panel/v1/outbox:
+    get:
+      tags: [outbox]
+      operationId: listOutbox
+      summary: Comments waiting to be posted (fallback path only)
+      description: For a Forge app that posts comments itself when the cloud service can't. Oldest first.
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+      responses:
+        "200":
+          description: The waiting comments.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OutboxList" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /panel/v1/outbox/ack:
+    post:
+      tags: [outbox]
+      operationId: ackOutbox
+      summary: Report which waiting comments the Forge app posted (fallback path only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "../schemas/OutboxAck.schema.json" }
+      responses:
+        "204":
+          description: Recorded.
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+
+  /panel/v1/test/comments:
+    get:
+      tags: [test]
+      operationId: testComments
+      summary: Test mode only — what the local Jira sink would have posted
+      description: |
+        Exists only with `NEXUS_TEST_MODE=1` (local Jira sink); otherwise the route is absent and
+        answers 404. Used by the harness and the local console.
+      parameters:
+        - name: issueKey
+          in: query
+          required: true
+          schema: { $ref: "#/components/schemas/IssueKey" }
+      responses:
+        "200":
+          description: The comments, oldest first.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TestComments" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+components:
+  securitySchemes:
+    forgeInvocationToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        The Forge Invocation Token, plus the `x-forge-oauth-system` and `x-forge-oauth-user` headers
+        Forge adds for `requestRemote`. In test mode only, a `nexus-test.…` token.
+  parameters:
+    IssueKey:
+      name: issueKey
+      in: path
+      required: true
+      schema: { $ref: "#/components/schemas/IssueKey" }
+    RunId:
+      name: runId
+      in: path
+      required: true
+      description: A malformed ID is 404, like an unknown one.
+      schema: { type: string, pattern: "^run_[0-9A-HJKMNP-TV-Z]{26}$" }
+    TaskId:
+      name: taskId
+      in: path
+      required: true
+      description: A malformed ID is 404, like an unknown one.
+      schema: { type: string, pattern: "^tsk_[0-9A-HJKMNP-TV-Z]{26}$" }
+    ReceiptId:
+      name: receiptId
+      in: path
+      required: true
+      description: A malformed ID is 404, like an unknown one.
+      schema: { type: string, pattern: "^rcp_[0-9A-HJKMNP-TV-Z]{26}$" }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+    Cursor:
+      name: cursor
+      in: query
+      description: The previous page's `nextCursor`.
+      schema: { type: string, maxLength: 500 }
+  schemas:
+    Ok:
+      type: object
+      required: [ok]
+      properties:
+        ok: { const: true }
+    IssueKey:
+      type: string
+      pattern: "^[A-Z][A-Z0-9_]{0,9}-[0-9]{1,9}$"
+    CancelRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        reason: { type: string, maxLength: 500 }
+    TaskPage:
+      type: object
+      required: [items, nextCursor]
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items: { $ref: "../schemas/TaskSummary.schema.json" }
+        nextCursor: { type: [string, "null"] }
+    ReceiptSummaryPage:
+      type: object
+      required: [items, nextCursor]
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items: { $ref: "../schemas/ReceiptSummary.schema.json" }
+        nextCursor: { type: [string, "null"] }
+    ReceiptPage:
+      type: object
+      required: [items, nextCursor]
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items: { $ref: "../schemas/Receipt.schema.json" }
+        nextCursor: { type: [string, "null"] }
+    NodeList:
+      type: object
+      required: [items]
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items: { $ref: "../schemas/NodeInfo.schema.json" }
+    AttachResult:
+      type: object
+      required: [settings, nodes]
+      additionalProperties: false
+      properties:
+        settings: { $ref: "../schemas/SiteSettings.schema.json" }
+        nodes:
+          type: array
+          items: { $ref: "../schemas/NodeInfo.schema.json" }
+    OutboxList:
+      type: object
+      required: [items]
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items: { $ref: "../schemas/OutboxItem.schema.json" }
+    TestComments:
+      type: object
+      required: [items]
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [dedupeKey, kind, body, postedAt]
+            additionalProperties: false
+            properties:
+              dedupeKey: { type: string }
+              kind: { type: string, enum: [receipt, approval_request, status] }
+              body:
+                type: object
+                description: Atlassian Document Format.
+              postedAt: { type: string, format: date-time }
+  responses:
+    Invalid:
+      description: "`INVALID`: the request does not match the contract or a rule."
+      content:
+        application/json:
+          schema: { $ref: "../schemas/ErrorBody.schema.json" }
+    Unauthenticated:
+      description: "`UNAUTHENTICATED`: the token is missing, expired or not validly signed."
+      content:
+        application/json:
+          schema: { $ref: "../schemas/ErrorBody.schema.json" }
+    Forbidden:
+      description: "`FORBIDDEN`: the acting account may not do this (`details.reason` when there is one)."
+      content:
+        application/json:
+          schema: { $ref: "../schemas/ErrorBody.schema.json" }
+    NotFound:
+      description: "`NOT_FOUND`: unknown, malformed or another site's ID (E12.2)."
+      content:
+        application/json:
+          schema: { $ref: "../schemas/ErrorBody.schema.json" }
+    Conflict:
+      description: "`CONFLICT` with `details.reason` (see the operation)."
+      content:
+        application/json:
+          schema: { $ref: "../schemas/ErrorBody.schema.json" }
+    TooLarge:
+      description: "`INVALID`: the body is over 1 MiB."
+      content:
+        application/json:
+          schema: { $ref: "../schemas/ErrorBody.schema.json" }
+    Upstream:
+      description: "`UPSTREAM` (retryable): the fleet didn't answer."
+      content:
+        application/json:
+          schema: { $ref: "../schemas/ErrorBody.schema.json" }
+    Unavailable:
+      description: "`UNAVAILABLE` (retryable): the database or another dependency failed; details are only logged."
+      content:
+        application/json:
+          schema: { $ref: "../schemas/ErrorBody.schema.json" }

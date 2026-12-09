@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexus.dev/v1/Action.schema.json",
+  "title": "Action",
+  "anyOf": [
+    {
+      "title": "DeployAction",
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "type",
+        "service",
+        "version",
+        "environment",
+        "strategy"
+      ],
+      "properties": {
+        "type": {
+          "const": "deploy",
+          "type": "string"
+        },
+        "service": {
+          "pattern": "^[a-z][a-z0-9-]{1,39}$",
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^[0-9A-Za-z][0-9A-Za-z.+_-]{0,63}$",
+          "type": "string"
+        },
+        "environment": {
+          "pattern": "^[a-z][a-z0-9-]{1,31}$",
+          "type": "string"
+        },
+        "strategy": {
+          "title": "DeployStrategy",
+          "anyOf": [
+            {
+              "const": "canary",
+              "type": "string"
+            },
+            {
+              "const": "blue_green",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "title": "RunSuiteAction",
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "type",
+        "suite",
+        "version",
+        "environment"
+      ],
+      "properties": {
+        "type": {
+          "const": "run_suite",
+          "type": "string"
+        },
+        "suite": {
+          "pattern": "^[a-z][a-z0-9-]{1,39}$",
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^[0-9A-Za-z][0-9A-Za-z.+_-]{0,63}$",
+          "type": "string"
+        },
+        "environment": {
+          "pattern": "^[a-z][a-z0-9-]{1,31}$",
+          "type": "string"
+        }
+      }
+    },
+    {
+      "title": "RollbackAction",
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "type",
+        "service",
+        "environment"
+      ],
+      "properties": {
+        "type": {
+          "const": "rollback",
+          "type": "string"
+        },
+        "service": {
+          "pattern": "^[a-z][a-z0-9-]{1,39}$",
+          "type": "string"
+        },
+        "environment": {
+          "pattern": "^[a-z][a-z0-9-]{1,31}$",
+          "type": "string"
+        },
+        "toVersion": {
+          "pattern": "^[0-9A-Za-z][0-9A-Za-z.+_-]{0,63}$",
+          "type": "string"
+        }
+      }
+    }
+  ]
+}

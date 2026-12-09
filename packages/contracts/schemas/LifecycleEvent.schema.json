@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexus.dev/v1/LifecycleEvent.schema.json",
+  "title": "LifecycleEvent",
+  "additionalProperties": false,
+  "type": "object",
+  "required": [
+    "event"
+  ],
+  "properties": {
+    "event": {
+      "anyOf": [
+        {
+          "const": "installed",
+          "type": "string"
+        },
+        {
+          "const": "upgraded",
+          "type": "string"
+        },
+        {
+          "const": "uninstalling",
+          "type": "string"
+        }
+      ]
+    }
+  }
+}

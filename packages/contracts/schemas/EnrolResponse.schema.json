@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexus.dev/v1/EnrolResponse.schema.json",
+  "title": "EnrolResponse",
+  "type": "object",
+  "required": [
+    "nodeId",
+    "siteId",
+    "region",
+    "gridZone",
+    "environments",
+    "clientCertPem",
+    "caCertPem",
+    "fleetSigningKeys",
+    "nodeApiUrl"
+  ],
+  "properties": {
+    "nodeId": {
+      "type": "string"
+    },
+    "siteId": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "region": {
+      "type": "string"
+    },
+    "gridZone": {
+      "type": "string"
+    },
+    "environments": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "clientCertPem": {
+      "type": "string"
+    },
+    "caCertPem": {
+      "type": "string"
+    },
+    "fleetSigningKeys": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "title": "SigningKey",
+        "type": "object",
+        "required": [
+          "keyId",
+          "publicKey"
+        ],
+        "properties": {
+          "keyId": {
+            "type": "string"
+          },
+          "publicKey": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "nodeApiUrl": {
+      "type": "string"
+    }
+  }
+}

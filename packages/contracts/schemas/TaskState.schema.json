@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexus.dev/v1/TaskState.schema.json",
+  "title": "TaskState",
+  "anyOf": [
+    {
+      "const": "received",
+      "type": "string"
+    },
+    {
+      "const": "reading",
+      "type": "string"
+    },
+    {
+      "const": "planning",
+      "type": "string"
+    },
+    {
+      "const": "clarifying",
+      "type": "string"
+    },
+    {
+      "const": "rejected",
+      "type": "string"
+    },
+    {
+      "const": "awaiting_card",
+      "type": "string"
+    },
+    {
+      "const": "awaiting_panel",
+      "type": "string"
+    },
+    {
+      "const": "approved",
+      "type": "string"
+    },
+    {
+      "const": "handed_off",
+      "type": "string"
+    },
+    {
+      "const": "scheduled",
+      "type": "string"
+    },
+    {
+      "const": "running",
+      "type": "string"
+    },
+    {
+      "const": "finalizing",
+      "type": "string"
+    },
+    {
+      "const": "done",
+      "type": "string"
+    },
+    {
+      "const": "canceled",
+      "type": "string"
+    },
+    {
+      "const": "failed",
+      "type": "string"
+    },
+    {
+      "const": "expired",
+      "type": "string"
+    }
+  ]
+}

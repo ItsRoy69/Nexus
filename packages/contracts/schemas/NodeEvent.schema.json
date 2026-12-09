@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexus.dev/v1/NodeEvent.schema.json",
+  "title": "NodeEvent",
+  "type": "object",
+  "required": [
+    "seq",
+    "type",
+    "at"
+  ],
+  "properties": {
+    "seq": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "type": {
+      "anyOf": [
+        {
+          "const": "accepted",
+          "type": "string"
+        },
+        {
+          "const": "rejected",
+          "type": "string"
+        },
+        {
+          "const": "started",
+          "type": "string"
+        },
+        {
+          "const": "log",
+          "type": "string"
+        },
+        {
+          "const": "succeeded",
+          "type": "string"
+        },
+        {
+          "const": "failed",
+          "type": "string"
+        },
+        {
+          "const": "canceled",
+          "type": "string"
+        }
+      ]
+    },
+    "at": {
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+      "type": "string"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "errorCode": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "output": {
+      "type": "object",
+      "patternProperties": {
+        "^(.*)$": {}
+      }
+    },
+    "sideEffects": {
+      "title": "NodeSideEffects",
+      "type": "object",
+      "required": [
+        "applied",
+        "reversible",
+        "resources"
+      ],
+      "properties": {
+        "applied": {
+          "anyOf": [
+            {
+              "const": "yes",
+              "type": "string"
+            },
+            {
+              "const": "no",
+              "type": "string"
+            },
+            {
+              "const": "unknown",
+              "type": "string"
+            }
+          ]
+        },
+        "reversible": {
+          "type": "boolean"
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "title": "NodeSideEffectResource",
+            "type": "object",
+            "required": [
+              "kind",
+              "id",
+              "change"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "change": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "cpuMs": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "wallMs": {
+      "minimum": 0,
+      "type": "integer"
+    }
+  }
+}

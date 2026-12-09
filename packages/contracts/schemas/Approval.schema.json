@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexus.dev/v1/Approval.schema.json",
+  "title": "Approval",
+  "type": "object",
+  "required": [
+    "approvalId",
+    "siteId",
+    "taskId",
+    "planId",
+    "planHash",
+    "decision",
+    "by",
+    "via",
+    "note",
+    "at"
+  ],
+  "properties": {
+    "approvalId": {
+      "type": "string"
+    },
+    "siteId": {
+      "type": "string"
+    },
+    "taskId": {
+      "type": "string"
+    },
+    "planId": {
+      "type": "string"
+    },
+    "planHash": {
+      "pattern": "^[a-f0-9]{64}$",
+      "type": "string"
+    },
+    "decision": {
+      "title": "ApprovalDecision",
+      "anyOf": [
+        {
+          "const": "approved",
+          "type": "string"
+        },
+        {
+          "const": "rejected",
+          "type": "string"
+        }
+      ]
+    },
+    "by": {
+      "minLength": 1,
+      "maxLength": 128,
+      "type": "string"
+    },
+    "via": {
+      "title": "ApprovalVia",
+      "anyOf": [
+        {
+          "const": "card",
+          "type": "string"
+        },
+        {
+          "const": "panel",
+          "type": "string"
+        },
+        {
+          "const": "auto",
+          "type": "string"
+        },
+        {
+          "const": "policy",
+          "type": "string"
+        }
+      ]
+    },
+    "note": {
+      "anyOf": [
+        {
+          "maxLength": 1000,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "at": {
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+      "type": "string"
+    }
+  }
+}

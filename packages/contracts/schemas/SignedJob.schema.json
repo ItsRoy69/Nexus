@@ -1,0 +1,322 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexus.dev/v1/SignedJob.schema.json",
+  "title": "SignedJob",
+  "type": "object",
+  "required": [
+    "job",
+    "sig"
+  ],
+  "properties": {
+    "job": {
+      "title": "Job",
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "jobId",
+        "executionId",
+        "runId",
+        "siteId",
+        "nodeId",
+        "stepId",
+        "attempt",
+        "kind",
+        "service",
+        "version",
+        "params",
+        "planHash",
+        "issuedAt",
+        "notBefore",
+        "notAfter",
+        "timeoutSec",
+        "keyId"
+      ],
+      "properties": {
+        "jobId": {
+          "type": "string"
+        },
+        "executionId": {
+          "type": "string"
+        },
+        "runId": {
+          "type": "string"
+        },
+        "siteId": {
+          "type": "string"
+        },
+        "nodeId": {
+          "type": "string"
+        },
+        "stepId": {
+          "type": "string"
+        },
+        "attempt": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "kind": {
+          "title": "StepKind",
+          "anyOf": [
+            {
+              "const": "pull",
+              "type": "string"
+            },
+            {
+              "const": "start",
+              "type": "string"
+            },
+            {
+              "const": "health_check",
+              "type": "string"
+            },
+            {
+              "const": "switch_traffic",
+              "type": "string"
+            },
+            {
+              "const": "stop",
+              "type": "string"
+            },
+            {
+              "const": "run_suite",
+              "type": "string"
+            },
+            {
+              "const": "bake",
+              "type": "string"
+            }
+          ]
+        },
+        "service": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "params": {
+          "title": "StepParams",
+          "additionalProperties": false,
+          "type": "object",
+          "properties": {
+            "artifact": {
+              "title": "Artifact",
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "type",
+                "ref",
+                "sha256"
+              ],
+              "properties": {
+                "type": {
+                  "anyOf": [
+                    {
+                      "const": "tarball",
+                      "type": "string"
+                    },
+                    {
+                      "const": "container",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "ref": {
+                  "minLength": 1,
+                  "maxLength": 1024,
+                  "type": "string"
+                },
+                "sha256": {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                }
+              }
+            },
+            "runtime": {
+              "title": "RuntimeSpec",
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "type",
+                "manager"
+              ],
+              "properties": {
+                "type": {
+                  "title": "RuntimeType",
+                  "anyOf": [
+                    {
+                      "const": "auto",
+                      "type": "string"
+                    },
+                    {
+                      "const": "node",
+                      "type": "string"
+                    },
+                    {
+                      "const": "python",
+                      "type": "string"
+                    },
+                    {
+                      "const": "java",
+                      "type": "string"
+                    },
+                    {
+                      "const": "go",
+                      "type": "string"
+                    },
+                    {
+                      "const": "binary",
+                      "type": "string"
+                    },
+                    {
+                      "const": "container",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "manager": {
+                  "title": "ProcessManager",
+                  "anyOf": [
+                    {
+                      "const": "systemd",
+                      "type": "string"
+                    },
+                    {
+                      "const": "cron",
+                      "type": "string"
+                    },
+                    {
+                      "const": "container",
+                      "type": "string"
+                    },
+                    {
+                      "const": "supervised",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "launcher": {
+                  "title": "RuntimeLauncher",
+                  "anyOf": [
+                    {
+                      "const": "none",
+                      "type": "string"
+                    },
+                    {
+                      "const": "pm2",
+                      "type": "string"
+                    },
+                    {
+                      "const": "uvicorn",
+                      "type": "string"
+                    },
+                    {
+                      "const": "gunicorn",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "entrypoint": {
+                  "type": "array",
+                  "items": {
+                    "minLength": 1,
+                    "maxLength": 512,
+                    "type": "string"
+                  }
+                },
+                "env": {
+                  "type": "object",
+                  "patternProperties": {
+                    "^[A-Z][A-Z0-9_]{0,63}$": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "schedule": {
+                  "maxLength": 100,
+                  "type": "string"
+                }
+              }
+            },
+            "port": {
+              "minimum": 1024,
+              "maximum": 65535,
+              "type": "integer"
+            },
+            "path": {
+              "pattern": "^/[A-Za-z0-9._~/-]{0,200}$",
+              "type": "string"
+            },
+            "expectStatus": {
+              "minimum": 100,
+              "maximum": 599,
+              "type": "integer"
+            },
+            "probes": {
+              "minimum": 1,
+              "maximum": 10,
+              "type": "integer"
+            },
+            "intervalSec": {
+              "minimum": 1,
+              "maximum": 60,
+              "type": "integer"
+            },
+            "probeTimeoutSec": {
+              "minimum": 1,
+              "maximum": 30,
+              "type": "integer"
+            },
+            "toVersion": {
+              "type": "string"
+            },
+            "fromVersion": {
+              "type": "string"
+            },
+            "stopVersion": {
+              "type": "string"
+            },
+            "durationSec": {
+              "minimum": 1,
+              "maximum": 3600,
+              "type": "integer"
+            },
+            "args": {
+              "type": "array",
+              "items": {
+                "maxLength": 256,
+                "type": "string"
+              }
+            }
+          }
+        },
+        "planHash": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "issuedAt": {
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+          "type": "string"
+        },
+        "notBefore": {
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+          "type": "string"
+        },
+        "notAfter": {
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+          "type": "string"
+        },
+        "timeoutSec": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "keyId": {
+          "type": "string"
+        }
+      }
+    },
+    "sig": {
+      "pattern": "^[A-Za-z0-9_-]{86}$",
+      "type": "string"
+    }
+  }
+}

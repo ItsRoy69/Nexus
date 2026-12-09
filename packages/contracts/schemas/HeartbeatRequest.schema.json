@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexus.dev/v1/HeartbeatRequest.schema.json",
+  "title": "HeartbeatRequest",
+  "type": "object",
+  "required": [
+    "status",
+    "load1",
+    "running",
+    "agentVersion",
+    "time",
+    "services",
+    "capabilities"
+  ],
+  "properties": {
+    "status": {
+      "anyOf": [
+        {
+          "const": "ready",
+          "type": "string"
+        },
+        {
+          "const": "busy",
+          "type": "string"
+        },
+        {
+          "const": "draining",
+          "type": "string"
+        }
+      ]
+    },
+    "load1": {
+      "minimum": 0,
+      "type": "number"
+    },
+    "running": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "agentVersion": {
+      "type": "string"
+    },
+    "time": {
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+      "type": "string"
+    },
+    "services": {
+      "type": "array",
+      "items": {
+        "title": "NodeService",
+        "type": "object",
+        "required": [
+          "siteId",
+          "service",
+          "version",
+          "active"
+        ],
+        "properties": {
+          "siteId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "service": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "title": "NodeCapabilities",
+      "type": "object",
+      "required": [
+        "managers",
+        "runtimes",
+        "traffic",
+        "os",
+        "arch"
+      ],
+      "properties": {
+        "managers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "runtimes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "traffic": {
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        },
+        "arch": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,563 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexus.dev/v1/Run.schema.json",
+  "title": "Run",
+  "type": "object",
+  "required": [
+    "runId",
+    "siteId",
+    "taskId",
+    "issueKey",
+    "planHash",
+    "status",
+    "queuePosition",
+    "lockKey",
+    "notBefore",
+    "steps",
+    "stepStates",
+    "outcome",
+    "cpuMs",
+    "createdAt",
+    "updatedAt",
+    "closedAt"
+  ],
+  "properties": {
+    "runId": {
+      "type": "string"
+    },
+    "siteId": {
+      "type": "string"
+    },
+    "taskId": {
+      "type": "string"
+    },
+    "issueKey": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "planHash": {
+      "pattern": "^[a-f0-9]{64}$",
+      "type": "string"
+    },
+    "status": {
+      "title": "RunStatus",
+      "anyOf": [
+        {
+          "const": "queued",
+          "type": "string"
+        },
+        {
+          "const": "scheduled",
+          "type": "string"
+        },
+        {
+          "const": "ready",
+          "type": "string"
+        },
+        {
+          "const": "active",
+          "type": "string"
+        },
+        {
+          "const": "canceling",
+          "type": "string"
+        },
+        {
+          "const": "closed",
+          "type": "string"
+        }
+      ]
+    },
+    "queuePosition": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "lockKey": {
+      "type": "string"
+    },
+    "notBefore": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "title": "Step",
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stepId",
+          "actionIndex",
+          "phase",
+          "kind",
+          "nodeId",
+          "service",
+          "version",
+          "params",
+          "timeoutSec",
+          "maxAttempts",
+          "dependsOn",
+          "idempotent",
+          "label"
+        ],
+        "properties": {
+          "stepId": {
+            "pattern": "^[sc][0-9]{2,3}$",
+            "type": "string"
+          },
+          "actionIndex": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "phase": {
+            "title": "StepPhase",
+            "anyOf": [
+              {
+                "const": "forward",
+                "type": "string"
+              },
+              {
+                "const": "compensate",
+                "type": "string"
+              }
+            ]
+          },
+          "compensates": {
+            "type": "string"
+          },
+          "kind": {
+            "title": "StepKind",
+            "anyOf": [
+              {
+                "const": "pull",
+                "type": "string"
+              },
+              {
+                "const": "start",
+                "type": "string"
+              },
+              {
+                "const": "health_check",
+                "type": "string"
+              },
+              {
+                "const": "switch_traffic",
+                "type": "string"
+              },
+              {
+                "const": "stop",
+                "type": "string"
+              },
+              {
+                "const": "run_suite",
+                "type": "string"
+              },
+              {
+                "const": "bake",
+                "type": "string"
+              }
+            ]
+          },
+          "nodeId": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "params": {
+            "title": "StepParams",
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "artifact": {
+                "title": "Artifact",
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "type",
+                  "ref",
+                  "sha256"
+                ],
+                "properties": {
+                  "type": {
+                    "anyOf": [
+                      {
+                        "const": "tarball",
+                        "type": "string"
+                      },
+                      {
+                        "const": "container",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "ref": {
+                    "minLength": 1,
+                    "maxLength": 1024,
+                    "type": "string"
+                  },
+                  "sha256": {
+                    "pattern": "^[a-f0-9]{64}$",
+                    "type": "string"
+                  }
+                }
+              },
+              "runtime": {
+                "title": "RuntimeSpec",
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "type",
+                  "manager"
+                ],
+                "properties": {
+                  "type": {
+                    "title": "RuntimeType",
+                    "anyOf": [
+                      {
+                        "const": "auto",
+                        "type": "string"
+                      },
+                      {
+                        "const": "node",
+                        "type": "string"
+                      },
+                      {
+                        "const": "python",
+                        "type": "string"
+                      },
+                      {
+                        "const": "java",
+                        "type": "string"
+                      },
+                      {
+                        "const": "go",
+                        "type": "string"
+                      },
+                      {
+                        "const": "binary",
+                        "type": "string"
+                      },
+                      {
+                        "const": "container",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "manager": {
+                    "title": "ProcessManager",
+                    "anyOf": [
+                      {
+                        "const": "systemd",
+                        "type": "string"
+                      },
+                      {
+                        "const": "cron",
+                        "type": "string"
+                      },
+                      {
+                        "const": "container",
+                        "type": "string"
+                      },
+                      {
+                        "const": "supervised",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "launcher": {
+                    "title": "RuntimeLauncher",
+                    "anyOf": [
+                      {
+                        "const": "none",
+                        "type": "string"
+                      },
+                      {
+                        "const": "pm2",
+                        "type": "string"
+                      },
+                      {
+                        "const": "uvicorn",
+                        "type": "string"
+                      },
+                      {
+                        "const": "gunicorn",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "entrypoint": {
+                    "type": "array",
+                    "items": {
+                      "minLength": 1,
+                      "maxLength": 512,
+                      "type": "string"
+                    }
+                  },
+                  "env": {
+                    "type": "object",
+                    "patternProperties": {
+                      "^[A-Z][A-Z0-9_]{0,63}$": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "schedule": {
+                    "maxLength": 100,
+                    "type": "string"
+                  }
+                }
+              },
+              "port": {
+                "minimum": 1024,
+                "maximum": 65535,
+                "type": "integer"
+              },
+              "path": {
+                "pattern": "^/[A-Za-z0-9._~/-]{0,200}$",
+                "type": "string"
+              },
+              "expectStatus": {
+                "minimum": 100,
+                "maximum": 599,
+                "type": "integer"
+              },
+              "probes": {
+                "minimum": 1,
+                "maximum": 10,
+                "type": "integer"
+              },
+              "intervalSec": {
+                "minimum": 1,
+                "maximum": 60,
+                "type": "integer"
+              },
+              "probeTimeoutSec": {
+                "minimum": 1,
+                "maximum": 30,
+                "type": "integer"
+              },
+              "toVersion": {
+                "type": "string"
+              },
+              "fromVersion": {
+                "type": "string"
+              },
+              "stopVersion": {
+                "type": "string"
+              },
+              "durationSec": {
+                "minimum": 1,
+                "maximum": 3600,
+                "type": "integer"
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "maxLength": 256,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "timeoutSec": {
+            "minimum": 1,
+            "maximum": 7200,
+            "type": "integer"
+          },
+          "maxAttempts": {
+            "minimum": 1,
+            "maximum": 5,
+            "type": "integer"
+          },
+          "dependsOn": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "idempotent": {
+            "type": "boolean"
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "stepStates": {
+      "type": "array",
+      "items": {
+        "title": "RunStepState",
+        "type": "object",
+        "required": [
+          "stepId",
+          "status",
+          "attempts",
+          "lastExecutionId",
+          "startedAt",
+          "finishedAt"
+        ],
+        "properties": {
+          "stepId": {
+            "type": "string"
+          },
+          "status": {
+            "title": "StepStatus",
+            "anyOf": [
+              {
+                "const": "pending",
+                "type": "string"
+              },
+              {
+                "const": "dispatched",
+                "type": "string"
+              },
+              {
+                "const": "running",
+                "type": "string"
+              },
+              {
+                "const": "succeeded",
+                "type": "string"
+              },
+              {
+                "const": "failed",
+                "type": "string"
+              },
+              {
+                "const": "timed_out",
+                "type": "string"
+              },
+              {
+                "const": "unknown",
+                "type": "string"
+              },
+              {
+                "const": "canceled",
+                "type": "string"
+              },
+              {
+                "const": "rejected",
+                "type": "string"
+              },
+              {
+                "const": "skipped",
+                "type": "string"
+              }
+            ]
+          },
+          "attempts": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "lastExecutionId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "startedAt": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "finishedAt": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "outcome": {
+      "anyOf": [
+        {
+          "title": "RunOutcome",
+          "anyOf": [
+            {
+              "const": "succeeded",
+              "type": "string"
+            },
+            {
+              "const": "failed",
+              "type": "string"
+            },
+            {
+              "const": "rolled_back",
+              "type": "string"
+            },
+            {
+              "const": "canceled",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "cpuMs": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "createdAt": {
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+      "type": "string"
+    },
+    "updatedAt": {
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+      "type": "string"
+    },
+    "closedAt": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

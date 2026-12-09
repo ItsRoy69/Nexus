@@ -1,0 +1,320 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexus.dev/v1/PolicyResult.schema.json",
+  "title": "PolicyResult",
+  "type": "object",
+  "required": [
+    "verdict",
+    "rule",
+    "approvers",
+    "selfApprovable",
+    "minApprovals",
+    "risk",
+    "riskFactors",
+    "blastRadius",
+    "reasons",
+    "rules",
+    "policyVersion"
+  ],
+  "properties": {
+    "verdict": {
+      "title": "Verdict",
+      "anyOf": [
+        {
+          "const": "allow",
+          "type": "string"
+        },
+        {
+          "const": "needs_approval",
+          "type": "string"
+        },
+        {
+          "const": "deny",
+          "type": "string"
+        }
+      ]
+    },
+    "rule": {
+      "type": "string"
+    },
+    "approvers": {
+      "type": "array",
+      "items": {
+        "minLength": 1,
+        "maxLength": 128,
+        "type": "string"
+      }
+    },
+    "selfApprovable": {
+      "type": "boolean"
+    },
+    "minApprovals": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "risk": {
+      "title": "Risk",
+      "anyOf": [
+        {
+          "const": "low",
+          "type": "string"
+        },
+        {
+          "const": "medium",
+          "type": "string"
+        },
+        {
+          "const": "high",
+          "type": "string"
+        }
+      ]
+    },
+    "riskFactors": {
+      "type": "array",
+      "items": {
+        "title": "RiskFactor",
+        "type": "object",
+        "required": [
+          "factor",
+          "detail"
+        ],
+        "properties": {
+          "factor": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "blastRadius": {
+      "title": "BlastRadius",
+      "type": "object",
+      "required": [
+        "nodes",
+        "services",
+        "dependents",
+        "configurationItems"
+      ],
+      "properties": {
+        "nodes": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "services": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "dependents": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "configurationItems": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "title": "Reason",
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "source": {
+            "title": "SourceRef",
+            "type": "object",
+            "required": [
+              "kind",
+              "title"
+            ],
+            "properties": {
+              "kind": {
+                "title": "SourceKind",
+                "anyOf": [
+                  {
+                    "const": "issue",
+                    "type": "string"
+                  },
+                  {
+                    "const": "link",
+                    "type": "string"
+                  },
+                  {
+                    "const": "page",
+                    "type": "string"
+                  },
+                  {
+                    "const": "freeze",
+                    "type": "string"
+                  },
+                  {
+                    "const": "runbook",
+                    "type": "string"
+                  },
+                  {
+                    "const": "settings",
+                    "type": "string"
+                  },
+                  {
+                    "const": "catalog",
+                    "type": "string"
+                  },
+                  {
+                    "const": "history",
+                    "type": "string"
+                  },
+                  {
+                    "const": "goal",
+                    "type": "string"
+                  },
+                  {
+                    "const": "fixture",
+                    "type": "string"
+                  }
+                ]
+              },
+              "title": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "title": "RuleOutcome",
+        "type": "object",
+        "required": [
+          "rule",
+          "outcome",
+          "detail"
+        ],
+        "properties": {
+          "rule": {
+            "type": "string"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "const": "pass",
+                "type": "string"
+              },
+              {
+                "const": "deny",
+                "type": "string"
+              },
+              {
+                "const": "applied",
+                "type": "string"
+              },
+              {
+                "const": "skipped",
+                "type": "string"
+              },
+              {
+                "const": "warn",
+                "type": "string"
+              }
+            ]
+          },
+          "detail": {
+            "type": "string"
+          },
+          "source": {
+            "title": "SourceRef",
+            "type": "object",
+            "required": [
+              "kind",
+              "title"
+            ],
+            "properties": {
+              "kind": {
+                "title": "SourceKind",
+                "anyOf": [
+                  {
+                    "const": "issue",
+                    "type": "string"
+                  },
+                  {
+                    "const": "link",
+                    "type": "string"
+                  },
+                  {
+                    "const": "page",
+                    "type": "string"
+                  },
+                  {
+                    "const": "freeze",
+                    "type": "string"
+                  },
+                  {
+                    "const": "runbook",
+                    "type": "string"
+                  },
+                  {
+                    "const": "settings",
+                    "type": "string"
+                  },
+                  {
+                    "const": "catalog",
+                    "type": "string"
+                  },
+                  {
+                    "const": "history",
+                    "type": "string"
+                  },
+                  {
+                    "const": "goal",
+                    "type": "string"
+                  },
+                  {
+                    "const": "fixture",
+                    "type": "string"
+                  }
+                ]
+              },
+              "title": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "policyVersion": {
+      "type": "string"
+    }
+  }
+}

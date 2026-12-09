@@ -1,0 +1,36 @@
+{
+  "name": "@nexus/contracts",
+  "version": "1.2.0",
+  "private": true,
+  "description": "NEXUS shared contracts: TypeBox types, generated JSON Schemas and Go structs, canonical JSON and hashing.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./crypto": {
+      "types": "./dist/crypto.d.ts",
+      "default": "./dist/crypto.js"
+    },
+    "./schemas/*": "./schemas/*"
+  },
+  "files": [
+    "dist",
+    "schemas",
+    "openapi"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "gen": "npm run build && tsx scripts/gen-schemas.ts && tsx scripts/gen-go.ts",
+    "gen:check": "npm run build && tsx scripts/gen-schemas.ts --check && tsx scripts/gen-go.ts --check",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@sinclair/typebox": "^0.34.52"
+  }
+}

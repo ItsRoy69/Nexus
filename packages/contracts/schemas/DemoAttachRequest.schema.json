@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexus.dev/v1/DemoAttachRequest.schema.json",
+  "title": "DemoAttachRequest",
+  "type": "object",
+  "required": [
+    "projectKey",
+    "approverAccountId"
+  ],
+  "properties": {
+    "projectKey": {
+      "pattern": "^[A-Z][A-Z0-9_]{1,9}$",
+      "type": "string"
+    },
+    "approverAccountId": {
+      "minLength": 1,
+      "maxLength": 128,
+      "type": "string"
+    }
+  }
+}

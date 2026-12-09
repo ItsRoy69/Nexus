@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexus.dev/v1/ChainVerification.schema.json",
+  "title": "ChainVerification",
+  "type": "object",
+  "required": [
+    "siteId",
+    "ok",
+    "count",
+    "firstBadIndex",
+    "detail",
+    "verifiedAt"
+  ],
+  "properties": {
+    "siteId": {
+      "type": "string"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "count": {
+      "type": "integer"
+    },
+    "firstBadIndex": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "detail": {
+      "type": "string"
+    },
+    "verifiedAt": {
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+      "type": "string"
+    }
+  }
+}

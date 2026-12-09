@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nexus.dev/v1/CloseRunRequest.schema.json",
+  "title": "CloseRunRequest",
+  "type": "object",
+  "required": [
+    "outcome",
+    "reason"
+  ],
+  "properties": {
+    "outcome": {
+      "title": "RunOutcome",
+      "anyOf": [
+        {
+          "const": "succeeded",
+          "type": "string"
+        },
+        {
+          "const": "failed",
+          "type": "string"
+        },
+        {
+          "const": "rolled_back",
+          "type": "string"
+        },
+        {
+          "const": "canceled",
+          "type": "string"
+        }
+      ]
+    },
+    "reason": {
+      "type": "string"
+    }
+  }
+}
