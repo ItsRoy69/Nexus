@@ -1,0 +1,162 @@
+# NEXUS Forge app. This manifest has NOT been deployed or installed anywhere.
+#
+# SIGN-OFF NEEDED BEFORE ANY DEPLOY: the scopes (permissions.scopes), the egress
+# (permissions.external) and the remote (remotes) below are this build's proposal. They need the
+# team's review and sign-off before anyone deploys, and nobody changes them, the app ID or the
+# remotes without asking first (agent.md). Never run `forge register` from here.
+#
+# Placeholders to replace:
+#   app.id           The team's app ARI, written once by `forge register` (setup.md). The zero
+#                    UUID below is a placeholder and can't be deployed.
+#   REMOTE_BASE_URL  The NEXUS cloud's public HTTPS URL, read when the app is deployed. A dev
+#                    session sets it to its tunnel (setup.md). For the customer-managed mode, set
+#                    it to the customer's own NEXUS URL. The default, https://unconfigured.invalid,
+#                    never resolves, so nothing is sent anywhere until a real URL is set.
+
+app:
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000 # PLACEHOLDER (see above)
+  runtime:
+    name: nodejs22.x
+
+environment:
+  variables:
+    - key: REMOTE_BASE_URL
+      default: https://unconfigured.invalid # PLACEHOLDER: never resolves
+
+remotes:
+  # The NEXUS cloud (C2 panel API, C3 lifecycle, the A2A endpoint). Every call carries a Forge
+  # invocation token, and the remote gets the app system and user tokens to call Jira and
+  # Confluence. Declaring "storage" (data kept off Atlassian) would need its own sign-off.
+  - key: nexus-cloud
+    baseUrl: ${REMOTE_BASE_URL}
+    operations:
+      - compute
+    auth:
+      appSystemToken:
+        enabled: true
+      appUserToken:
+        enabled: true
+
+permissions:
+  # Minimum proposed: read work items and post comments (outbox fallback, as the app); read the
+  # people behind account IDs; read and search Confluence pages for context (as the user).
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - read:confluence-content.all
+    - search:confluence
+  # Egress: only the NEXUS cloud, from functions (backend) and UI Kit (client).
+  external:
+    fetch:
+      backend:
+        - remote: nexus-cloud
+      client:
+        - remote: nexus-cloud
+
+modules:
+  rovo:agentConnector:
+    - key: nexus-agent
+      name: NEXUS
+      description: Plans, approves, runs and receipts deploys.
+      icon: resource:assets;icons/nexus.svg
+      productContexts:
+        - jira
+      conversationStarters:
+        - Deploy checkout 2.3 to staging
+        - Roll back payments to the last good version on production
+        - Run the regression suite on staging
+      protocols:
+        agent2Agent:
+          version: "1.0"
+          jsonRpcTransport:
+            endpoint: a2a-endpoint
+            streaming: true
+
+  endpoint:
+    # A2A 1.0 JSON-RPC with streaming (docs/a2a-notes.md).
+    - key: a2a-endpoint
+      remote: nexus-cloud
+      route:
+        path: /a2a/json-rpc
+      auth:
+        appSystemToken:
+          enabled: true
+        appUserToken:
+          enabled: true
+    # The C2 panel API for the UI Kit modules; they call full /panel/v1/... paths.
+    - key: panel-endpoint
+      remote: nexus-cloud
+      auth:
+        appSystemToken:
+          enabled: true
+        appUserToken:
+          enabled: true
+
+  jira:issuePanel:
+    - key: nexus-issue-panel
+      title: NEXUS
+      icon: resource:assets;icons/nexus.svg
+      resource: issue-panel
+      render: native
+      resolver:
+        endpoint: panel-endpoint
+
+  jira:projectPage:
+    - key: nexus-deployments
+      title: Deployments
+      icon: resource:assets;icons/nexus.svg
+      resource: deployments
+      render: native
+      resolver:
+        endpoint: panel-endpoint
+
+  jira:adminPage:
+    - key: nexus-admin
+      title: NEXUS
+      icon: resource:assets;icons/nexus.svg
+      resource: admin
+      render: native
+      useAsConfig: true
+      resolver:
+        endpoint: panel-endpoint
+
+  scheduledTrigger:
+    # Outbox fallback drain and receipt sync into Forge SQL.
+    - key: nexus-sync
+      function: scheduled-sync
+      interval: fiveMinute
+
+  trigger:
+    - key: nexus-lifecycle
+      function: lifecycle
+      events:
+        - avi:forge:installed:app
+        - avi:forge:upgraded:app
+
+  preUninstall:
+    - key: nexus-pre-uninstall
+      function: pre-uninstall
+
+  function:
+    - key: scheduled-sync
+      handler: backend/index.scheduledSync
+      timeoutSeconds: 120
+    - key: lifecycle
+      handler: backend/index.lifecycle
+    - key: pre-uninstall
+      handler: backend/index.preUninstall
+
+  sql:
+    - key: main
+      engine: mysql
+
+resources:
+  - key: issue-panel
+    path: src/frontend/issue-panel/index.tsx
+  - key: deployments
+    path: src/frontend/deployments/index.tsx
+  - key: admin
+    path: src/frontend/admin/index.tsx
+  - key: assets
+    path: static/assets

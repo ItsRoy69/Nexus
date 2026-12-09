@@ -1,0 +1,32 @@
+{
+  "name": "rovo-agent-connector-remote-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NEXUS cloud service: A2A server, orchestrator, planner, policy, EcoRoute, ledger, Jira writer and panel API.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "dist/main.js",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/main.js",
+    "dev": "tsx watch src/main.ts",
+    "migrate": "node dist/db/migrate-cli.js",
+    "test": "vitest run --project unit",
+    "test:integration": "vitest run --project integration"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
+    "@nexus/contracts": "*",
+    "@sinclair/typebox": "^0.34.52",
+    "fastify": "^5.12.8",
+    "jose": "^6.3.1",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "nexus-forge-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NEXUS Forge app: agent connector, issue panel, Deployments page, Settings, triggers.",
+  "license": "Apache-2.0",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.0",
+    "@forge/bridge": "^7.5.0",
+    "@forge/react": "^12.6.1",
+    "@forge/resolver": "^2.0.2",
+    "@forge/sql": "^4.0.12",
+    "@nexus/contracts": "*",
+    "react": "^18.2.0"
+  },
+  "devDependencies": {
+    "@forge/manifest": "^13.10.0",
+    "@types/react": "^18.2.64"
+  }
+}

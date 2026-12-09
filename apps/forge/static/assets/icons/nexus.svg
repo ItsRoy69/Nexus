@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-label="NEXUS">
+  <rect x="1" y="1" width="22" height="22" rx="5" fill="#1F845A"/>
+  <path d="M7 17V7h2.2l5.6 6.6V7H17v10h-2.2L9.2 10.4V17z" fill="#FFFFFF"/>
+  <circle cx="18.5" cy="5.5" r="2" fill="#B3DF72"/>
+</svg>
