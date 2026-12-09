@@ -1,0 +1,8 @@
+# BuildKit reads this file for services/fleet/Dockerfile (context: the repository root).
+# Only the contracts Go module and the fleet module are sent to the builder.
+*
+!packages/contracts/go
+!services/fleet
+services/fleet/Dockerfile*
+services/fleet/**/testdata
+services/fleet/nexus-fleet

@@ -1,0 +1,215 @@
+[
+  {
+    "stepId": "s01",
+    "actionIndex": 0,
+    "phase": "forward",
+    "kind": "pull",
+    "nodeId": "nod_01KEQ000000000000000000E1A",
+    "service": "report",
+    "version": "1.1",
+    "params": {
+      "artifact": {
+        "type": "tarball",
+        "ref": "http://artifacts:8090/report-1.1.tgz",
+        "sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+      }
+    },
+    "timeoutSec": 300,
+    "maxAttempts": 3,
+    "dependsOn": [],
+    "idempotent": true,
+    "label": "Pull report 1.1 on eu-1-a"
+  },
+  {
+    "stepId": "s02",
+    "actionIndex": 0,
+    "phase": "forward",
+    "kind": "pull",
+    "nodeId": "nod_01KEQ000000000000000000E1B",
+    "service": "report",
+    "version": "1.1",
+    "params": {
+      "artifact": {
+        "type": "tarball",
+        "ref": "http://artifacts:8090/report-1.1.tgz",
+        "sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+      }
+    },
+    "timeoutSec": 300,
+    "maxAttempts": 3,
+    "dependsOn": [],
+    "idempotent": true,
+    "label": "Pull report 1.1 on eu-1-b"
+  },
+  {
+    "stepId": "s03",
+    "actionIndex": 0,
+    "phase": "forward",
+    "kind": "start",
+    "nodeId": "nod_01KEQ000000000000000000E1A",
+    "service": "report",
+    "version": "1.1",
+    "params": {
+      "artifact": {
+        "type": "tarball",
+        "ref": "http://artifacts:8090/report-1.1.tgz",
+        "sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+      },
+      "runtime": {
+        "type": "python",
+        "manager": "cron",
+        "schedule": "*/15 * * * *"
+      }
+    },
+    "timeoutSec": 60,
+    "maxAttempts": 2,
+    "dependsOn": [
+      "s01",
+      "s02"
+    ],
+    "idempotent": true,
+    "label": "Start report 1.1 beside 1.0 on eu-1-a"
+  },
+  {
+    "stepId": "s04",
+    "actionIndex": 0,
+    "phase": "forward",
+    "kind": "switch_traffic",
+    "nodeId": "nod_01KEQ000000000000000000E1A",
+    "service": "report",
+    "version": "1.1",
+    "params": {
+      "toVersion": "1.1",
+      "fromVersion": "1.0"
+    },
+    "timeoutSec": 30,
+    "maxAttempts": 2,
+    "dependsOn": [
+      "s03"
+    ],
+    "idempotent": true,
+    "label": "Switch report traffic on eu-1-a from 1.0 to 1.1"
+  },
+  {
+    "stepId": "s05",
+    "actionIndex": 0,
+    "phase": "forward",
+    "kind": "start",
+    "nodeId": "nod_01KEQ000000000000000000E1B",
+    "service": "report",
+    "version": "1.1",
+    "params": {
+      "artifact": {
+        "type": "tarball",
+        "ref": "http://artifacts:8090/report-1.1.tgz",
+        "sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+      },
+      "runtime": {
+        "type": "python",
+        "manager": "cron",
+        "schedule": "*/15 * * * *"
+      }
+    },
+    "timeoutSec": 60,
+    "maxAttempts": 2,
+    "dependsOn": [
+      "s04"
+    ],
+    "idempotent": true,
+    "label": "Start report 1.1 on eu-1-b"
+  },
+  {
+    "stepId": "s06",
+    "actionIndex": 0,
+    "phase": "forward",
+    "kind": "switch_traffic",
+    "nodeId": "nod_01KEQ000000000000000000E1B",
+    "service": "report",
+    "version": "1.1",
+    "params": {
+      "toVersion": "1.1"
+    },
+    "timeoutSec": 30,
+    "maxAttempts": 2,
+    "dependsOn": [
+      "s05"
+    ],
+    "idempotent": true,
+    "label": "Send report traffic on eu-1-b to 1.1"
+  },
+  {
+    "stepId": "s07",
+    "actionIndex": 0,
+    "phase": "forward",
+    "kind": "stop",
+    "nodeId": "nod_01KEQ000000000000000000E1A",
+    "service": "report",
+    "version": "1.0",
+    "params": {
+      "stopVersion": "1.0"
+    },
+    "timeoutSec": 60,
+    "maxAttempts": 2,
+    "dependsOn": [
+      "s04",
+      "s06"
+    ],
+    "idempotent": true,
+    "label": "Stop report 1.0 on eu-1-a"
+  },
+  {
+    "stepId": "c03",
+    "actionIndex": 0,
+    "phase": "compensate",
+    "compensates": "s03",
+    "kind": "stop",
+    "nodeId": "nod_01KEQ000000000000000000E1A",
+    "service": "report",
+    "version": "1.1",
+    "params": {
+      "stopVersion": "1.1"
+    },
+    "timeoutSec": 60,
+    "maxAttempts": 2,
+    "dependsOn": [],
+    "idempotent": true,
+    "label": "Undo: stop report 1.1 on eu-1-a"
+  },
+  {
+    "stepId": "c04",
+    "actionIndex": 0,
+    "phase": "compensate",
+    "compensates": "s04",
+    "kind": "switch_traffic",
+    "nodeId": "nod_01KEQ000000000000000000E1A",
+    "service": "report",
+    "version": "1.0",
+    "params": {
+      "toVersion": "1.0",
+      "fromVersion": "1.1"
+    },
+    "timeoutSec": 30,
+    "maxAttempts": 2,
+    "dependsOn": [],
+    "idempotent": true,
+    "label": "Undo: switch report traffic on eu-1-a back to 1.0"
+  },
+  {
+    "stepId": "c05",
+    "actionIndex": 0,
+    "phase": "compensate",
+    "compensates": "s05",
+    "kind": "stop",
+    "nodeId": "nod_01KEQ000000000000000000E1B",
+    "service": "report",
+    "version": "1.1",
+    "params": {
+      "stopVersion": "1.1"
+    },
+    "timeoutSec": 60,
+    "maxAttempts": 2,
+    "dependsOn": [],
+    "idempotent": true,
+    "label": "Undo: stop report 1.1 on eu-1-b"
+  }
+]

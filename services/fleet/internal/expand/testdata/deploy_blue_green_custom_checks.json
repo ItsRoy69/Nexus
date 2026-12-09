@@ -1,0 +1,354 @@
+[
+  {
+    "stepId": "s01",
+    "actionIndex": 0,
+    "phase": "forward",
+    "kind": "pull",
+    "nodeId": "nod_01KEQ000000000000000000E1A",
+    "service": "checkout",
+    "version": "2.4",
+    "params": {
+      "artifact": {
+        "type": "tarball",
+        "ref": "http://artifacts:8090/checkout-2.4.tgz",
+        "sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+      }
+    },
+    "timeoutSec": 300,
+    "maxAttempts": 3,
+    "dependsOn": [],
+    "idempotent": true,
+    "label": "Pull checkout 2.4 on eu-1-a"
+  },
+  {
+    "stepId": "s02",
+    "actionIndex": 0,
+    "phase": "forward",
+    "kind": "pull",
+    "nodeId": "nod_01KEQ000000000000000000E1B",
+    "service": "checkout",
+    "version": "2.4",
+    "params": {
+      "artifact": {
+        "type": "tarball",
+        "ref": "http://artifacts:8090/checkout-2.4.tgz",
+        "sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+      }
+    },
+    "timeoutSec": 300,
+    "maxAttempts": 3,
+    "dependsOn": [],
+    "idempotent": true,
+    "label": "Pull checkout 2.4 on eu-1-b"
+  },
+  {
+    "stepId": "s03",
+    "actionIndex": 0,
+    "phase": "forward",
+    "kind": "start",
+    "nodeId": "nod_01KEQ000000000000000000E1A",
+    "service": "checkout",
+    "version": "2.4",
+    "params": {
+      "artifact": {
+        "type": "tarball",
+        "ref": "http://artifacts:8090/checkout-2.4.tgz",
+        "sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+      },
+      "runtime": {
+        "type": "node",
+        "manager": "systemd"
+      },
+      "port": 8080
+    },
+    "timeoutSec": 60,
+    "maxAttempts": 2,
+    "dependsOn": [
+      "s01",
+      "s02"
+    ],
+    "idempotent": true,
+    "label": "Start checkout 2.4 beside 2.3 on eu-1-a"
+  },
+  {
+    "stepId": "s04",
+    "actionIndex": 0,
+    "phase": "forward",
+    "kind": "start",
+    "nodeId": "nod_01KEQ000000000000000000E1B",
+    "service": "checkout",
+    "version": "2.4",
+    "params": {
+      "artifact": {
+        "type": "tarball",
+        "ref": "http://artifacts:8090/checkout-2.4.tgz",
+        "sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+      },
+      "runtime": {
+        "type": "node",
+        "manager": "systemd"
+      },
+      "port": 8080
+    },
+    "timeoutSec": 60,
+    "maxAttempts": 2,
+    "dependsOn": [
+      "s01",
+      "s02"
+    ],
+    "idempotent": true,
+    "label": "Start checkout 2.4 beside 2.3 on eu-1-b"
+  },
+  {
+    "stepId": "s05",
+    "actionIndex": 0,
+    "phase": "forward",
+    "kind": "health_check",
+    "nodeId": "nod_01KEQ000000000000000000E1A",
+    "service": "checkout",
+    "version": "2.4",
+    "params": {
+      "path": "/healthz",
+      "expectStatus": 200,
+      "probes": 3,
+      "intervalSec": 2,
+      "probeTimeoutSec": 1
+    },
+    "timeoutSec": 19,
+    "maxAttempts": 1,
+    "dependsOn": [
+      "s03"
+    ],
+    "idempotent": true,
+    "label": "Check checkout 2.4 at /healthz on eu-1-a"
+  },
+  {
+    "stepId": "s06",
+    "actionIndex": 0,
+    "phase": "forward",
+    "kind": "health_check",
+    "nodeId": "nod_01KEQ000000000000000000E1A",
+    "service": "checkout",
+    "version": "2.4",
+    "params": {
+      "path": "/ready",
+      "expectStatus": 204,
+      "probes": 1,
+      "intervalSec": 1,
+      "probeTimeoutSec": 1
+    },
+    "timeoutSec": 12,
+    "maxAttempts": 1,
+    "dependsOn": [
+      "s05"
+    ],
+    "idempotent": true,
+    "label": "Check checkout 2.4 at /ready on eu-1-a"
+  },
+  {
+    "stepId": "s07",
+    "actionIndex": 0,
+    "phase": "forward",
+    "kind": "health_check",
+    "nodeId": "nod_01KEQ000000000000000000E1B",
+    "service": "checkout",
+    "version": "2.4",
+    "params": {
+      "path": "/healthz",
+      "expectStatus": 200,
+      "probes": 3,
+      "intervalSec": 2,
+      "probeTimeoutSec": 1
+    },
+    "timeoutSec": 19,
+    "maxAttempts": 1,
+    "dependsOn": [
+      "s04"
+    ],
+    "idempotent": true,
+    "label": "Check checkout 2.4 at /healthz on eu-1-b"
+  },
+  {
+    "stepId": "s08",
+    "actionIndex": 0,
+    "phase": "forward",
+    "kind": "health_check",
+    "nodeId": "nod_01KEQ000000000000000000E1B",
+    "service": "checkout",
+    "version": "2.4",
+    "params": {
+      "path": "/ready",
+      "expectStatus": 204,
+      "probes": 1,
+      "intervalSec": 1,
+      "probeTimeoutSec": 1
+    },
+    "timeoutSec": 12,
+    "maxAttempts": 1,
+    "dependsOn": [
+      "s07"
+    ],
+    "idempotent": true,
+    "label": "Check checkout 2.4 at /ready on eu-1-b"
+  },
+  {
+    "stepId": "s09",
+    "actionIndex": 0,
+    "phase": "forward",
+    "kind": "switch_traffic",
+    "nodeId": "nod_01KEQ000000000000000000E1A",
+    "service": "checkout",
+    "version": "2.4",
+    "params": {
+      "port": 8080,
+      "toVersion": "2.4",
+      "fromVersion": "2.3"
+    },
+    "timeoutSec": 30,
+    "maxAttempts": 2,
+    "dependsOn": [
+      "s06",
+      "s08"
+    ],
+    "idempotent": true,
+    "label": "Switch checkout traffic on eu-1-a from 2.3 to 2.4"
+  },
+  {
+    "stepId": "s10",
+    "actionIndex": 0,
+    "phase": "forward",
+    "kind": "switch_traffic",
+    "nodeId": "nod_01KEQ000000000000000000E1B",
+    "service": "checkout",
+    "version": "2.4",
+    "params": {
+      "port": 8080,
+      "toVersion": "2.4",
+      "fromVersion": "2.3"
+    },
+    "timeoutSec": 30,
+    "maxAttempts": 2,
+    "dependsOn": [
+      "s06",
+      "s08"
+    ],
+    "idempotent": true,
+    "label": "Switch checkout traffic on eu-1-b from 2.3 to 2.4"
+  },
+  {
+    "stepId": "s11",
+    "actionIndex": 0,
+    "phase": "forward",
+    "kind": "stop",
+    "nodeId": "nod_01KEQ000000000000000000E1A",
+    "service": "checkout",
+    "version": "2.3",
+    "params": {
+      "stopVersion": "2.3"
+    },
+    "timeoutSec": 60,
+    "maxAttempts": 2,
+    "dependsOn": [
+      "s09",
+      "s10"
+    ],
+    "idempotent": true,
+    "label": "Stop checkout 2.3 on eu-1-a"
+  },
+  {
+    "stepId": "s12",
+    "actionIndex": 0,
+    "phase": "forward",
+    "kind": "stop",
+    "nodeId": "nod_01KEQ000000000000000000E1B",
+    "service": "checkout",
+    "version": "2.3",
+    "params": {
+      "stopVersion": "2.3"
+    },
+    "timeoutSec": 60,
+    "maxAttempts": 2,
+    "dependsOn": [
+      "s09",
+      "s10"
+    ],
+    "idempotent": true,
+    "label": "Stop checkout 2.3 on eu-1-b"
+  },
+  {
+    "stepId": "c03",
+    "actionIndex": 0,
+    "phase": "compensate",
+    "compensates": "s03",
+    "kind": "stop",
+    "nodeId": "nod_01KEQ000000000000000000E1A",
+    "service": "checkout",
+    "version": "2.4",
+    "params": {
+      "stopVersion": "2.4"
+    },
+    "timeoutSec": 60,
+    "maxAttempts": 2,
+    "dependsOn": [],
+    "idempotent": true,
+    "label": "Undo: stop checkout 2.4 on eu-1-a"
+  },
+  {
+    "stepId": "c04",
+    "actionIndex": 0,
+    "phase": "compensate",
+    "compensates": "s04",
+    "kind": "stop",
+    "nodeId": "nod_01KEQ000000000000000000E1B",
+    "service": "checkout",
+    "version": "2.4",
+    "params": {
+      "stopVersion": "2.4"
+    },
+    "timeoutSec": 60,
+    "maxAttempts": 2,
+    "dependsOn": [],
+    "idempotent": true,
+    "label": "Undo: stop checkout 2.4 on eu-1-b"
+  },
+  {
+    "stepId": "c09",
+    "actionIndex": 0,
+    "phase": "compensate",
+    "compensates": "s09",
+    "kind": "switch_traffic",
+    "nodeId": "nod_01KEQ000000000000000000E1A",
+    "service": "checkout",
+    "version": "2.3",
+    "params": {
+      "port": 8080,
+      "toVersion": "2.3",
+      "fromVersion": "2.4"
+    },
+    "timeoutSec": 30,
+    "maxAttempts": 2,
+    "dependsOn": [],
+    "idempotent": true,
+    "label": "Undo: switch checkout traffic on eu-1-a back to 2.3"
+  },
+  {
+    "stepId": "c10",
+    "actionIndex": 0,
+    "phase": "compensate",
+    "compensates": "s10",
+    "kind": "switch_traffic",
+    "nodeId": "nod_01KEQ000000000000000000E1B",
+    "service": "checkout",
+    "version": "2.3",
+    "params": {
+      "port": 8080,
+      "toVersion": "2.3",
+      "fromVersion": "2.4"
+    },
+    "timeoutSec": 30,
+    "maxAttempts": 2,
+    "dependsOn": [],
+    "idempotent": true,
+    "label": "Undo: switch checkout traffic on eu-1-b back to 2.3"
+  }
+]

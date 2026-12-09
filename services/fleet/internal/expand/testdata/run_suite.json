@@ -1,0 +1,53 @@
+[
+  {
+    "stepId": "s01",
+    "actionIndex": 0,
+    "phase": "forward",
+    "kind": "pull",
+    "nodeId": "nod_01KEQ000000000000000000E1A",
+    "service": "regression",
+    "version": "4.2",
+    "params": {
+      "artifact": {
+        "type": "tarball",
+        "ref": "http://artifacts:8090/regression-4.2.tgz",
+        "sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+      }
+    },
+    "timeoutSec": 300,
+    "maxAttempts": 3,
+    "dependsOn": [],
+    "idempotent": true,
+    "label": "Pull regression 4.2 on eu-1-a"
+  },
+  {
+    "stepId": "s02",
+    "actionIndex": 0,
+    "phase": "forward",
+    "kind": "run_suite",
+    "nodeId": "nod_01KEQ000000000000000000E1A",
+    "service": "regression",
+    "version": "4.2",
+    "params": {
+      "artifact": {
+        "type": "tarball",
+        "ref": "http://artifacts:8090/regression-4.2.tgz",
+        "sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+      },
+      "runtime": {
+        "type": "binary",
+        "manager": "systemd",
+        "entrypoint": [
+          "bin/regression"
+        ]
+      }
+    },
+    "timeoutSec": 900,
+    "maxAttempts": 1,
+    "dependsOn": [
+      "s01"
+    ],
+    "idempotent": false,
+    "label": "Run regression 4.2 on eu-1-a"
+  }
+]
