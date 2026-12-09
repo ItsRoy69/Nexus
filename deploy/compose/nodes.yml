@@ -1,0 +1,81 @@
+# Sandbox node agents and the demo artifact server (owner: node agent build). Development only:
+# the nodes run `nexus-agent run --dev` (the supervised process manager), enrol with
+# FLEET_BOOTSTRAP_TOKEN, pin the fleet CA from the fingerprint the fleet publishes, and dial out
+# to the fleet; nothing here publishes a port to the host.
+x-node: &node
+  build:
+    context: ../..
+    dockerfile: node-agent/Dockerfile
+    target: agent
+  image: nexus-node-agent:dev
+  command: ["run", "--dev"]
+  depends_on:
+    artifacts:
+      condition: service_started
+    fleet:
+      condition: service_started
+      required: false
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+
+x-node-env: &node-env
+  NEXUS_FLEET_URL: https://fleet:8443
+  NEXUS_ENROL_TOKEN: ${FLEET_BOOTSTRAP_TOKEN:?run npm run dev:secrets}
+  NEXUS_CA_FINGERPRINT_FILE: /run/nexus-fleet-public/ca-fingerprint
+  NEXUS_STATE_DIR: /var/lib/nexus/state
+  NEXUS_ALLOWLIST: /etc/nexus/allow.yaml
+  # The service ports (checkout 8080, payments 8081) answer on the compose network only.
+  NEXUS_PROXY_BIND: 0.0.0.0
+
+services:
+  artifacts:
+    build:
+      context: ../..
+      dockerfile: node-agent/Dockerfile
+      target: artifacts
+    image: nexus-artifacts:dev
+    expose:
+      - "8090"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  node-eu-1-a:
+    <<: *node
+    hostname: eu-1-a
+    environment:
+      <<: *node-env
+      NEXUS_NODE_NAME: eu-1-a
+    volumes:
+      - node-eu-1-a:/var/lib/nexus
+      - fleet-public:/run/nexus-fleet-public:ro
+      - ../../node-agent/deploy/allow.sandbox.yaml:/etc/nexus/allow.yaml:ro
+
+  node-eu-1-b:
+    <<: *node
+    hostname: eu-1-b
+    environment:
+      <<: *node-env
+      NEXUS_NODE_NAME: eu-1-b
+    volumes:
+      - node-eu-1-b:/var/lib/nexus
+      - fleet-public:/run/nexus-fleet-public:ro
+      - ../../node-agent/deploy/allow.sandbox.yaml:/etc/nexus/allow.yaml:ro
+
+  node-in-1-a:
+    <<: *node
+    hostname: in-1-a
+    environment:
+      <<: *node-env
+      NEXUS_NODE_NAME: in-1-a
+    volumes:
+      - node-in-1-a:/var/lib/nexus
+      - fleet-public:/run/nexus-fleet-public:ro
+      - ../../node-agent/deploy/allow.sandbox.yaml:/etc/nexus/allow.yaml:ro
+
+volumes:
+  node-eu-1-a:
+  node-eu-1-b:
+  node-in-1-a:

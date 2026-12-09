@@ -1,0 +1,51 @@
+{
+  "artifactBase": "http://artifacts:8090/",
+  "releaseMtime": "2026-01-01T00:00:00Z",
+  "services": [
+    {
+      "name": "checkout",
+      "kind": "service",
+      "displayName": "Checkout",
+      "runtime": { "type": "node", "manager": "supervised" },
+      "port": 8080,
+      "healthPath": "/healthz",
+      "environments": ["staging", "production"],
+      "tier": "critical",
+      "dependencies": ["payments"],
+      "configurationItems": ["checkout-api"],
+      "source": "checkout",
+      "versions": [
+        { "version": "2.2", "releasedAt": "2026-10-06T09:00:00Z" },
+        { "version": "2.3", "releasedAt": "2026-11-03T09:00:00Z" },
+        { "version": "2.4", "releasedAt": "2026-12-01T09:00:00Z", "release": { "healthFailAfterSec": 10 } }
+      ]
+    },
+    {
+      "name": "payments",
+      "kind": "service",
+      "displayName": "Payments",
+      "runtime": { "type": "python", "manager": "supervised" },
+      "port": 8081,
+      "healthPath": "/healthz",
+      "environments": ["staging", "production"],
+      "tier": "critical",
+      "dependencies": [],
+      "configurationItems": ["payments-api"],
+      "source": "payments",
+      "versions": [{ "version": "1.8", "releasedAt": "2026-11-17T09:00:00Z" }]
+    },
+    {
+      "name": "regression",
+      "kind": "suite",
+      "displayName": "Regression suite",
+      "runtime": { "type": "binary", "manager": "supervised", "entrypoint": ["./regression.sh"] },
+      "healthPath": "/healthz",
+      "environments": ["staging", "production"],
+      "tier": "standard",
+      "dependencies": ["checkout", "payments"],
+      "configurationItems": ["regression-suite"],
+      "source": "regression",
+      "versions": [{ "version": "4.2", "releasedAt": "2026-11-24T09:00:00Z" }]
+    }
+  ]
+}

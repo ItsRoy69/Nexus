@@ -1,0 +1,9 @@
+{
+  "checkout": {
+    "service": "checkout",
+    "environment": "staging",
+    "lastGoodVersion": "2.3",
+    "recentFailures": [],
+    "medianCpuSeconds": 24
+  }
+}

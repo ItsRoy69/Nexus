@@ -1,0 +1,7 @@
+{
+  "name": "nexus-demo-checkout",
+  "private": true,
+  "description": "NEXUS demo checkout service. No dependencies.",
+  "main": "server.js",
+  "license": "UNLICENSED"
+}

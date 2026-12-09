@@ -1,0 +1,9 @@
+{
+  "payments": {
+    "service": "payments",
+    "environment": "production",
+    "lastGoodVersion": "1.7",
+    "recentFailures": [],
+    "medianCpuSeconds": 20
+  }
+}

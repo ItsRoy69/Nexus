@@ -1,0 +1,23 @@
+{
+  "planner": {
+    "kind": "plan",
+    "action": {
+      "type": "deploy",
+      "service": "payments",
+      "version": "1.8",
+      "environment": "production",
+      "strategy": "canary"
+    }
+  },
+  "policy": {
+    "verdict": "deny",
+    "rule": "freeze"
+  },
+  "placement": null,
+  "a2a": {
+    "endState": "rejected"
+  },
+  "receipt": {
+    "outcome": "rejected"
+  }
+}

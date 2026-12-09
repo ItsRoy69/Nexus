@@ -1,0 +1,140 @@
+[
+  {
+    "nodeId": "nod_01KEQ000000000000000000E1A",
+    "name": "eu-1-a",
+    "kind": "sandbox",
+    "siteId": null,
+    "region": "eu-1",
+    "gridZone": "DE",
+    "environments": [
+      "staging",
+      "production"
+    ],
+    "status": "online",
+    "lastHeartbeatAt": "2026-12-08T13:59:55Z",
+    "load1": 0.42,
+    "running": 1,
+    "power": {
+      "idleW": 35,
+      "maxW": 120
+    },
+    "costPerHour": {
+      "amount": 0.05,
+      "currency": "USD"
+    },
+    "capabilities": {
+      "managers": [
+        "supervised"
+      ],
+      "runtimes": [
+        "node",
+        "python",
+        "binary"
+      ],
+      "traffic": "embedded",
+      "os": "linux",
+      "arch": "amd64"
+    },
+    "agentVersion": "0.1.0",
+    "services": [
+      {
+        "siteId": "golden-site",
+        "service": "checkout",
+        "version": "2.3",
+        "active": true
+      }
+    ]
+  },
+  {
+    "nodeId": "nod_01KEQ000000000000000000E1B",
+    "name": "eu-1-b",
+    "kind": "sandbox",
+    "siteId": null,
+    "region": "eu-1",
+    "gridZone": "DE",
+    "environments": [
+      "staging",
+      "production"
+    ],
+    "status": "online",
+    "lastHeartbeatAt": "2026-12-08T13:59:55Z",
+    "load1": 0.81,
+    "running": 1,
+    "power": {
+      "idleW": 35,
+      "maxW": 120
+    },
+    "costPerHour": {
+      "amount": 0.05,
+      "currency": "USD"
+    },
+    "capabilities": {
+      "managers": [
+        "supervised"
+      ],
+      "runtimes": [
+        "node",
+        "python",
+        "binary"
+      ],
+      "traffic": "embedded",
+      "os": "linux",
+      "arch": "amd64"
+    },
+    "agentVersion": "0.1.0",
+    "services": [
+      {
+        "siteId": "golden-site",
+        "service": "checkout",
+        "version": "2.3",
+        "active": true
+      }
+    ]
+  },
+  {
+    "nodeId": "nod_01KEQ000000000000000000N1A",
+    "name": "in-1-a",
+    "kind": "sandbox",
+    "siteId": null,
+    "region": "in-1",
+    "gridZone": "IN-SO",
+    "environments": [
+      "staging",
+      "production"
+    ],
+    "status": "online",
+    "lastHeartbeatAt": "2026-12-08T13:59:55Z",
+    "load1": 0.35,
+    "running": 1,
+    "power": {
+      "idleW": 35,
+      "maxW": 120
+    },
+    "costPerHour": {
+      "amount": 0.05,
+      "currency": "USD"
+    },
+    "capabilities": {
+      "managers": [
+        "supervised"
+      ],
+      "runtimes": [
+        "node",
+        "python",
+        "binary"
+      ],
+      "traffic": "embedded",
+      "os": "linux",
+      "arch": "amd64"
+    },
+    "agentVersion": "0.1.0",
+    "services": [
+      {
+        "siteId": "golden-site",
+        "service": "checkout",
+        "version": "2.3",
+        "active": true
+      }
+    ]
+  }
+]

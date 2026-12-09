@@ -1,0 +1,13 @@
+{
+  "key": "DEMO-4",
+  "id": "10004",
+  "projectKey": "DEMO",
+  "invocation": "assign",
+  "jiraInvocationType": "ISSUE_ASSIGNMENT",
+  "summary": "Deploy payments 1.8 to production",
+  "description": "Payments 1.8 fixes refund rounding. Please ship it to production.",
+  "comment": null,
+  "requester": "requester",
+  "approval": null,
+  "runNow": false
+}

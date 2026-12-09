@@ -1,0 +1,108 @@
+{
+  "contextId": "ctx_01KEQ000000000000000000DM4",
+  "siteId": "golden-site",
+  "issue": {
+    "key": "DEMO-4",
+    "id": "10004",
+    "projectKey": "DEMO",
+    "summary": "Deploy payments 1.8 to production",
+    "descriptionText": "Payments 1.8 fixes refund rounding. Please ship it to production.",
+    "descriptionTruncated": false,
+    "issueType": "Task",
+    "status": "To Do",
+    "statusCategory": "new",
+    "priority": "Medium",
+    "labels": [],
+    "components": [
+      "payments"
+    ],
+    "fixVersions": [],
+    "dueDate": null,
+    "updatedAt": "2026-12-08T13:40:00Z",
+    "url": "https://example.atlassian.net/browse/DEMO-4",
+    "reporterAccountId": "acct-demo-requester",
+    "componentLeads": []
+  },
+  "triggerText": null,
+  "links": [],
+  "freezes": [
+    {
+      "service": "payments",
+      "environment": "production",
+      "from": "2026-12-07T18:30:00Z",
+      "to": "2026-12-15T18:30:00Z",
+      "reason": "Year-end payments freeze",
+      "timeZone": "Asia/Kolkata",
+      "source": {
+        "kind": "freeze",
+        "title": "Change freeze calendar",
+        "url": "https://example.atlassian.net/wiki/spaces/NXDEMO/pages/1001",
+        "id": "1001"
+      }
+    }
+  ],
+  "freezeErrors": [],
+  "runbooks": [
+    {
+      "service": "payments",
+      "healthChecks": [
+        {
+          "path": "/healthz",
+          "expectStatus": 200,
+          "probes": 4,
+          "intervalSec": 5,
+          "timeoutSec": 2
+        }
+      ],
+      "source": {
+        "kind": "runbook",
+        "title": "Payments runbook",
+        "url": "https://example.atlassian.net/wiki/spaces/NXDEMO/pages/2001",
+        "id": "2001"
+      }
+    }
+  ],
+  "residency": {
+    "allowedRegions": null,
+    "matchedLabels": []
+  },
+  "goals": [
+    {
+      "name": "Cut deploy emissions 30% by Q2",
+      "carbonFocus": true
+    }
+  ],
+  "sources": [
+    {
+      "kind": "fixture",
+      "title": "DEMO-4 golden context"
+    },
+    {
+      "kind": "issue",
+      "title": "DEMO-4",
+      "url": "https://example.atlassian.net/browse/DEMO-4",
+      "id": "10004"
+    },
+    {
+      "kind": "freeze",
+      "title": "Change freeze calendar",
+      "url": "https://example.atlassian.net/wiki/spaces/NXDEMO/pages/1001",
+      "id": "1001"
+    },
+    {
+      "kind": "runbook",
+      "title": "Payments runbook",
+      "url": "https://example.atlassian.net/wiki/spaces/NXDEMO/pages/2001",
+      "id": "2001"
+    }
+  ],
+  "inaccessible": [],
+  "unread": [],
+  "budget": {
+    "calls": 0,
+    "elapsedMs": 0,
+    "exhausted": false
+  },
+  "readAt": "2026-12-08T14:00:00Z",
+  "origin": "fixture"
+}

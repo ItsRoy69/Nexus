@@ -1,0 +1,87 @@
+{
+  "contextId": "ctx_01KEQ000000000000000000DM1",
+  "siteId": "golden-site",
+  "issue": {
+    "key": "DEMO-1",
+    "id": "10001",
+    "projectKey": "DEMO",
+    "summary": "Deploy checkout 2.3 to staging",
+    "descriptionText": "Checkout 2.3 adds the new address form. Please deploy it to staging so QA can start.",
+    "descriptionTruncated": false,
+    "issueType": "Task",
+    "status": "To Do",
+    "statusCategory": "new",
+    "priority": "Medium",
+    "labels": [],
+    "components": [
+      "web"
+    ],
+    "fixVersions": [],
+    "dueDate": null,
+    "updatedAt": "2026-12-08T13:40:00Z",
+    "url": "https://example.atlassian.net/browse/DEMO-1",
+    "reporterAccountId": "acct-demo-requester",
+    "componentLeads": []
+  },
+  "triggerText": null,
+  "links": [],
+  "freezes": [],
+  "freezeErrors": [],
+  "runbooks": [
+    {
+      "service": "checkout",
+      "healthChecks": [
+        {
+          "path": "/healthz",
+          "expectStatus": 200,
+          "probes": 4,
+          "intervalSec": 5,
+          "timeoutSec": 2
+        }
+      ],
+      "source": {
+        "kind": "runbook",
+        "title": "Checkout runbook",
+        "url": "https://example.atlassian.net/wiki/spaces/NXDEMO/pages/2001",
+        "id": "2001"
+      }
+    }
+  ],
+  "residency": {
+    "allowedRegions": null,
+    "matchedLabels": []
+  },
+  "goals": [
+    {
+      "name": "Cut deploy emissions 30% by Q2",
+      "carbonFocus": true
+    }
+  ],
+  "sources": [
+    {
+      "kind": "fixture",
+      "title": "DEMO-1 golden context"
+    },
+    {
+      "kind": "issue",
+      "title": "DEMO-1",
+      "url": "https://example.atlassian.net/browse/DEMO-1",
+      "id": "10001"
+    },
+    {
+      "kind": "runbook",
+      "title": "Checkout runbook",
+      "url": "https://example.atlassian.net/wiki/spaces/NXDEMO/pages/2001",
+      "id": "2001"
+    }
+  ],
+  "inaccessible": [],
+  "unread": [],
+  "budget": {
+    "calls": 0,
+    "elapsedMs": 0,
+    "exhausted": false
+  },
+  "readAt": "2026-12-08T14:00:00Z",
+  "origin": "fixture"
+}

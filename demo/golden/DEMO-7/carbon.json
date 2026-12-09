@@ -1,0 +1,395 @@
+{
+  "source": "replay",
+  "fetchedAt": "2026-12-08T14:00:00Z",
+  "replay": true,
+  "zones": {
+    "DE": [
+      {
+        "at": "2026-12-08T14:00:00Z",
+        "intensity_gPerKWh": 440
+      },
+      {
+        "at": "2026-12-08T15:00:00Z",
+        "intensity_gPerKWh": 420
+      },
+      {
+        "at": "2026-12-08T16:00:00Z",
+        "intensity_gPerKWh": 360
+      },
+      {
+        "at": "2026-12-08T17:00:00Z",
+        "intensity_gPerKWh": 290
+      },
+      {
+        "at": "2026-12-08T18:00:00Z",
+        "intensity_gPerKWh": 220
+      },
+      {
+        "at": "2026-12-08T19:00:00Z",
+        "intensity_gPerKWh": 170
+      },
+      {
+        "at": "2026-12-08T20:00:00Z",
+        "intensity_gPerKWh": 150
+      },
+      {
+        "at": "2026-12-08T21:00:00Z",
+        "intensity_gPerKWh": 155
+      },
+      {
+        "at": "2026-12-08T22:00:00Z",
+        "intensity_gPerKWh": 180
+      },
+      {
+        "at": "2026-12-08T23:00:00Z",
+        "intensity_gPerKWh": 230
+      },
+      {
+        "at": "2026-12-09T00:00:00Z",
+        "intensity_gPerKWh": 300
+      },
+      {
+        "at": "2026-12-09T01:00:00Z",
+        "intensity_gPerKWh": 360
+      },
+      {
+        "at": "2026-12-09T02:00:00Z",
+        "intensity_gPerKWh": 400
+      },
+      {
+        "at": "2026-12-09T03:00:00Z",
+        "intensity_gPerKWh": 420
+      },
+      {
+        "at": "2026-12-09T04:00:00Z",
+        "intensity_gPerKWh": 430
+      },
+      {
+        "at": "2026-12-09T05:00:00Z",
+        "intensity_gPerKWh": 445
+      },
+      {
+        "at": "2026-12-09T06:00:00Z",
+        "intensity_gPerKWh": 455
+      },
+      {
+        "at": "2026-12-09T07:00:00Z",
+        "intensity_gPerKWh": 460
+      },
+      {
+        "at": "2026-12-09T08:00:00Z",
+        "intensity_gPerKWh": 450
+      },
+      {
+        "at": "2026-12-09T09:00:00Z",
+        "intensity_gPerKWh": 430
+      },
+      {
+        "at": "2026-12-09T10:00:00Z",
+        "intensity_gPerKWh": 410
+      },
+      {
+        "at": "2026-12-09T11:00:00Z",
+        "intensity_gPerKWh": 390
+      },
+      {
+        "at": "2026-12-09T12:00:00Z",
+        "intensity_gPerKWh": 410
+      },
+      {
+        "at": "2026-12-09T13:00:00Z",
+        "intensity_gPerKWh": 435
+      },
+      {
+        "at": "2026-12-09T14:00:00Z",
+        "intensity_gPerKWh": 440
+      },
+      {
+        "at": "2026-12-09T15:00:00Z",
+        "intensity_gPerKWh": 415
+      },
+      {
+        "at": "2026-12-09T16:00:00Z",
+        "intensity_gPerKWh": 350
+      },
+      {
+        "at": "2026-12-09T17:00:00Z",
+        "intensity_gPerKWh": 280
+      },
+      {
+        "at": "2026-12-09T18:00:00Z",
+        "intensity_gPerKWh": 210
+      },
+      {
+        "at": "2026-12-09T19:00:00Z",
+        "intensity_gPerKWh": 165
+      },
+      {
+        "at": "2026-12-09T20:00:00Z",
+        "intensity_gPerKWh": 152
+      },
+      {
+        "at": "2026-12-09T21:00:00Z",
+        "intensity_gPerKWh": 158
+      },
+      {
+        "at": "2026-12-09T22:00:00Z",
+        "intensity_gPerKWh": 185
+      },
+      {
+        "at": "2026-12-09T23:00:00Z",
+        "intensity_gPerKWh": 235
+      },
+      {
+        "at": "2026-12-10T00:00:00Z",
+        "intensity_gPerKWh": 305
+      },
+      {
+        "at": "2026-12-10T01:00:00Z",
+        "intensity_gPerKWh": 365
+      },
+      {
+        "at": "2026-12-10T02:00:00Z",
+        "intensity_gPerKWh": 405
+      },
+      {
+        "at": "2026-12-10T03:00:00Z",
+        "intensity_gPerKWh": 425
+      },
+      {
+        "at": "2026-12-10T04:00:00Z",
+        "intensity_gPerKWh": 435
+      },
+      {
+        "at": "2026-12-10T05:00:00Z",
+        "intensity_gPerKWh": 448
+      },
+      {
+        "at": "2026-12-10T06:00:00Z",
+        "intensity_gPerKWh": 458
+      },
+      {
+        "at": "2026-12-10T07:00:00Z",
+        "intensity_gPerKWh": 462
+      },
+      {
+        "at": "2026-12-10T08:00:00Z",
+        "intensity_gPerKWh": 452
+      },
+      {
+        "at": "2026-12-10T09:00:00Z",
+        "intensity_gPerKWh": 432
+      },
+      {
+        "at": "2026-12-10T10:00:00Z",
+        "intensity_gPerKWh": 412
+      },
+      {
+        "at": "2026-12-10T11:00:00Z",
+        "intensity_gPerKWh": 395
+      },
+      {
+        "at": "2026-12-10T12:00:00Z",
+        "intensity_gPerKWh": 415
+      },
+      {
+        "at": "2026-12-10T13:00:00Z",
+        "intensity_gPerKWh": 438
+      }
+    ],
+    "IN-SO": [
+      {
+        "at": "2026-12-08T14:00:00Z",
+        "intensity_gPerKWh": 150
+      },
+      {
+        "at": "2026-12-08T15:00:00Z",
+        "intensity_gPerKWh": 152
+      },
+      {
+        "at": "2026-12-08T16:00:00Z",
+        "intensity_gPerKWh": 153
+      },
+      {
+        "at": "2026-12-08T17:00:00Z",
+        "intensity_gPerKWh": 154
+      },
+      {
+        "at": "2026-12-08T18:00:00Z",
+        "intensity_gPerKWh": 152
+      },
+      {
+        "at": "2026-12-08T19:00:00Z",
+        "intensity_gPerKWh": 150
+      },
+      {
+        "at": "2026-12-08T20:00:00Z",
+        "intensity_gPerKWh": 148
+      },
+      {
+        "at": "2026-12-08T21:00:00Z",
+        "intensity_gPerKWh": 146
+      },
+      {
+        "at": "2026-12-08T22:00:00Z",
+        "intensity_gPerKWh": 141
+      },
+      {
+        "at": "2026-12-08T23:00:00Z",
+        "intensity_gPerKWh": 135
+      },
+      {
+        "at": "2026-12-09T00:00:00Z",
+        "intensity_gPerKWh": 130
+      },
+      {
+        "at": "2026-12-09T01:00:00Z",
+        "intensity_gPerKWh": 128
+      },
+      {
+        "at": "2026-12-09T02:00:00Z",
+        "intensity_gPerKWh": 127
+      },
+      {
+        "at": "2026-12-09T03:00:00Z",
+        "intensity_gPerKWh": 129
+      },
+      {
+        "at": "2026-12-09T04:00:00Z",
+        "intensity_gPerKWh": 134
+      },
+      {
+        "at": "2026-12-09T05:00:00Z",
+        "intensity_gPerKWh": 139
+      },
+      {
+        "at": "2026-12-09T06:00:00Z",
+        "intensity_gPerKWh": 143
+      },
+      {
+        "at": "2026-12-09T07:00:00Z",
+        "intensity_gPerKWh": 147
+      },
+      {
+        "at": "2026-12-09T08:00:00Z",
+        "intensity_gPerKWh": 149
+      },
+      {
+        "at": "2026-12-09T09:00:00Z",
+        "intensity_gPerKWh": 150
+      },
+      {
+        "at": "2026-12-09T10:00:00Z",
+        "intensity_gPerKWh": 151
+      },
+      {
+        "at": "2026-12-09T11:00:00Z",
+        "intensity_gPerKWh": 152
+      },
+      {
+        "at": "2026-12-09T12:00:00Z",
+        "intensity_gPerKWh": 151
+      },
+      {
+        "at": "2026-12-09T13:00:00Z",
+        "intensity_gPerKWh": 150
+      },
+      {
+        "at": "2026-12-09T14:00:00Z",
+        "intensity_gPerKWh": 150
+      },
+      {
+        "at": "2026-12-09T15:00:00Z",
+        "intensity_gPerKWh": 152
+      },
+      {
+        "at": "2026-12-09T16:00:00Z",
+        "intensity_gPerKWh": 153
+      },
+      {
+        "at": "2026-12-09T17:00:00Z",
+        "intensity_gPerKWh": 155
+      },
+      {
+        "at": "2026-12-09T18:00:00Z",
+        "intensity_gPerKWh": 153
+      },
+      {
+        "at": "2026-12-09T19:00:00Z",
+        "intensity_gPerKWh": 150
+      },
+      {
+        "at": "2026-12-09T20:00:00Z",
+        "intensity_gPerKWh": 148
+      },
+      {
+        "at": "2026-12-09T21:00:00Z",
+        "intensity_gPerKWh": 145
+      },
+      {
+        "at": "2026-12-09T22:00:00Z",
+        "intensity_gPerKWh": 141
+      },
+      {
+        "at": "2026-12-09T23:00:00Z",
+        "intensity_gPerKWh": 135
+      },
+      {
+        "at": "2026-12-10T00:00:00Z",
+        "intensity_gPerKWh": 131
+      },
+      {
+        "at": "2026-12-10T01:00:00Z",
+        "intensity_gPerKWh": 129
+      },
+      {
+        "at": "2026-12-10T02:00:00Z",
+        "intensity_gPerKWh": 128
+      },
+      {
+        "at": "2026-12-10T03:00:00Z",
+        "intensity_gPerKWh": 130
+      },
+      {
+        "at": "2026-12-10T04:00:00Z",
+        "intensity_gPerKWh": 134
+      },
+      {
+        "at": "2026-12-10T05:00:00Z",
+        "intensity_gPerKWh": 140
+      },
+      {
+        "at": "2026-12-10T06:00:00Z",
+        "intensity_gPerKWh": 144
+      },
+      {
+        "at": "2026-12-10T07:00:00Z",
+        "intensity_gPerKWh": 147
+      },
+      {
+        "at": "2026-12-10T08:00:00Z",
+        "intensity_gPerKWh": 150
+      },
+      {
+        "at": "2026-12-10T09:00:00Z",
+        "intensity_gPerKWh": 150
+      },
+      {
+        "at": "2026-12-10T10:00:00Z",
+        "intensity_gPerKWh": 151
+      },
+      {
+        "at": "2026-12-10T11:00:00Z",
+        "intensity_gPerKWh": 153
+      },
+      {
+        "at": "2026-12-10T12:00:00Z",
+        "intensity_gPerKWh": 151
+      },
+      {
+        "at": "2026-12-10T13:00:00Z",
+        "intensity_gPerKWh": 150
+      }
+    ]
+  }
+}

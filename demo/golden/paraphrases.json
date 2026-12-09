@@ -1,0 +1,537 @@
+{
+  "description": "Paraphrase set for the planner (E4.1): each text is one request, with the settings of demo/pack.json and the catalog in demo/golden/catalog.json. 'history' overrides the empty default. Only the listed fields are checked.",
+  "cases": [
+    {
+      "text": "Deploy checkout 2.3 to staging",
+      "expect": {
+        "kind": "plan",
+        "action": {
+          "type": "deploy",
+          "service": "checkout",
+          "version": "2.3",
+          "environment": "staging",
+          "strategy": "canary"
+        }
+      }
+    },
+    {
+      "text": "ship checkout v2.3 to stg pls",
+      "expect": {
+        "kind": "plan",
+        "action": {
+          "type": "deploy",
+          "service": "checkout",
+          "version": "2.3",
+          "environment": "staging",
+          "strategy": "canary"
+        }
+      }
+    },
+    {
+      "text": "please deploy version 2.3 of checkout to the staging environment",
+      "expect": {
+        "kind": "plan",
+        "action": {
+          "type": "deploy",
+          "service": "checkout",
+          "version": "2.3",
+          "environment": "staging",
+          "strategy": "canary"
+        }
+      }
+    },
+    {
+      "text": "Can you put checkout 2.3 on staging?",
+      "expect": {
+        "kind": "plan",
+        "action": {
+          "type": "deploy",
+          "service": "checkout",
+          "version": "2.3",
+          "environment": "staging",
+          "strategy": "canary"
+        }
+      }
+    },
+    {
+      "text": "Release checkout 2.3 on staging",
+      "expect": {
+        "kind": "plan",
+        "action": {
+          "type": "deploy",
+          "service": "checkout",
+          "version": "2.3",
+          "environment": "staging",
+          "strategy": "canary"
+        }
+      }
+    },
+    {
+      "text": "Roll out checkout 2.3 to staging",
+      "expect": {
+        "kind": "plan",
+        "action": {
+          "type": "deploy",
+          "service": "checkout",
+          "version": "2.3",
+          "environment": "staging",
+          "strategy": "canary"
+        }
+      }
+    },
+    {
+      "text": "Upgrade checkout to 2.3 in staging",
+      "expect": {
+        "kind": "plan",
+        "action": {
+          "type": "deploy",
+          "service": "checkout",
+          "version": "2.3",
+          "environment": "staging",
+          "strategy": "canary"
+        }
+      }
+    },
+    {
+      "text": "Promote checkout 2.3 from staging to production",
+      "expect": {
+        "kind": "plan",
+        "action": {
+          "type": "deploy",
+          "service": "checkout",
+          "version": "2.3",
+          "environment": "production",
+          "strategy": "canary"
+        }
+      }
+    },
+    {
+      "text": "push the latest checkout to prod",
+      "expect": {
+        "kind": "plan",
+        "action": {
+          "type": "deploy",
+          "service": "checkout",
+          "version": "2.4",
+          "environment": "production",
+          "strategy": "canary"
+        }
+      }
+    },
+    {
+      "text": "DEPLOY CHECKOUT 2.3 TO STAGING",
+      "expect": {
+        "kind": "plan",
+        "action": {
+          "type": "deploy",
+          "service": "checkout",
+          "version": "2.3",
+          "environment": "staging",
+          "strategy": "canary"
+        }
+      }
+    },
+    {
+      "text": "deploy checkout@2.3 to staging",
+      "expect": {
+        "kind": "plan",
+        "action": {
+          "type": "deploy",
+          "service": "checkout",
+          "version": "2.3",
+          "environment": "staging",
+          "strategy": "canary"
+        }
+      }
+    },
+    {
+      "text": "Deploy checkout version 2.3 to staging using blue-green",
+      "expect": {
+        "kind": "plan",
+        "action": {
+          "type": "deploy",
+          "service": "checkout",
+          "version": "2.3",
+          "environment": "staging",
+          "strategy": "blue_green"
+        }
+      }
+    },
+    {
+      "text": "Blue/green deploy of checkout 2.3 to production",
+      "expect": {
+        "kind": "plan",
+        "action": {
+          "type": "deploy",
+          "service": "checkout",
+          "version": "2.3",
+          "environment": "production",
+          "strategy": "blue_green"
+        }
+      }
+    },
+    {
+      "text": "Deploy checkout 2.3 to staging with a canary",
+      "expect": {
+        "kind": "plan",
+        "action": {
+          "type": "deploy",
+          "service": "checkout",
+          "version": "2.3",
+          "environment": "staging",
+          "strategy": "canary"
+        }
+      }
+    },
+    {
+      "text": "Deploy checkout 2.4 to staging",
+      "expect": {
+        "kind": "plan",
+        "action": {
+          "type": "deploy",
+          "service": "checkout",
+          "version": "2.4",
+          "environment": "staging",
+          "strategy": "canary"
+        }
+      }
+    },
+    {
+      "text": "Deploy payments 1.8 to production",
+      "expect": {
+        "kind": "plan",
+        "action": {
+          "type": "deploy",
+          "service": "payments",
+          "version": "1.8",
+          "environment": "production",
+          "strategy": "canary"
+        }
+      }
+    },
+    {
+      "text": "Could you deploy checkout 2.3 to the stage env?",
+      "expect": {
+        "kind": "plan",
+        "action": {
+          "type": "deploy",
+          "service": "checkout",
+          "version": "2.3",
+          "environment": "staging",
+          "strategy": "canary"
+        }
+      }
+    },
+    {
+      "text": "Deploy checkout 2.3 to staging.",
+      "expect": {
+        "kind": "plan",
+        "action": {
+          "type": "deploy",
+          "service": "checkout",
+          "version": "2.3",
+          "environment": "staging",
+          "strategy": "canary"
+        }
+      }
+    },
+    {
+      "text": "Deploy checkout 2.3 to staging for QA, thanks!",
+      "expect": {
+        "kind": "plan",
+        "action": {
+          "type": "deploy",
+          "service": "checkout",
+          "version": "2.3",
+          "environment": "staging",
+          "strategy": "canary"
+        }
+      }
+    },
+    {
+      "text": "Despliega checkout 2.3 en staging",
+      "expect": {
+        "kind": "plan",
+        "action": {
+          "type": "deploy",
+          "service": "checkout",
+          "version": "2.3",
+          "environment": "staging",
+          "strategy": "canary"
+        }
+      }
+    },
+    {
+      "text": "Déployer checkout 2.3 en staging",
+      "expect": {
+        "kind": "plan",
+        "action": {
+          "type": "deploy",
+          "service": "checkout",
+          "version": "2.3",
+          "environment": "staging",
+          "strategy": "canary"
+        }
+      }
+    },
+    {
+      "text": "checkout 2.3 staging pe deploy karo",
+      "expect": {
+        "kind": "plan",
+        "action": {
+          "type": "deploy",
+          "service": "checkout",
+          "version": "2.3",
+          "environment": "staging",
+          "strategy": "canary"
+        }
+      }
+    },
+    {
+      "text": "Run the 4.2 regression suite on staging",
+      "expect": {
+        "kind": "plan",
+        "action": {
+          "type": "run_suite",
+          "suite": "regression",
+          "version": "4.2",
+          "environment": "staging"
+        }
+      }
+    },
+    {
+      "text": "run regression 4.2 on stg",
+      "expect": {
+        "kind": "plan",
+        "action": {
+          "type": "run_suite",
+          "suite": "regression",
+          "version": "4.2",
+          "environment": "staging"
+        }
+      }
+    },
+    {
+      "text": "Kick off the regression tests v4.2 in staging",
+      "expect": {
+        "kind": "plan",
+        "action": {
+          "type": "run_suite",
+          "suite": "regression",
+          "version": "4.2",
+          "environment": "staging"
+        }
+      }
+    },
+    {
+      "text": "Execute regression suite 4.2 against staging",
+      "expect": {
+        "kind": "plan",
+        "action": {
+          "type": "run_suite",
+          "suite": "regression",
+          "version": "4.2",
+          "environment": "staging"
+        }
+      }
+    },
+    {
+      "text": "Trigger the 4.2 regression run on staging",
+      "expect": {
+        "kind": "plan",
+        "action": {
+          "type": "run_suite",
+          "suite": "regression",
+          "version": "4.2",
+          "environment": "staging"
+        }
+      }
+    },
+    {
+      "text": "Run the 4.2 regression suite",
+      "expect": {
+        "kind": "plan",
+        "action": {
+          "type": "run_suite",
+          "suite": "regression",
+          "version": "4.2",
+          "environment": "staging"
+        }
+      }
+    },
+    {
+      "text": "Roll back checkout in production to 2.2",
+      "expect": {
+        "kind": "plan",
+        "action": {
+          "type": "rollback",
+          "service": "checkout",
+          "environment": "production",
+          "toVersion": "2.2"
+        }
+      }
+    },
+    {
+      "text": "rollback checkout prod to v2.2",
+      "expect": {
+        "kind": "plan",
+        "action": {
+          "type": "rollback",
+          "service": "checkout",
+          "environment": "production",
+          "toVersion": "2.2"
+        }
+      }
+    },
+    {
+      "text": "Revert checkout on staging to 2.2",
+      "expect": {
+        "kind": "plan",
+        "action": {
+          "type": "rollback",
+          "service": "checkout",
+          "environment": "staging",
+          "toVersion": "2.2"
+        }
+      }
+    },
+    {
+      "text": "Undo the checkout deploy in production",
+      "expect": {
+        "kind": "plan",
+        "action": {
+          "type": "rollback",
+          "service": "checkout",
+          "environment": "production",
+          "toVersion": "2.2"
+        }
+      },
+      "history": {
+        "checkout": {
+          "service": "checkout",
+          "environment": "production",
+          "lastGoodVersion": "2.2",
+          "recentFailures": [],
+          "medianCpuSeconds": 24
+        }
+      }
+    },
+    {
+      "text": "Deploy checkout to staging",
+      "expect": {
+        "kind": "clarify",
+        "missing": [
+          "version"
+        ]
+      }
+    },
+    {
+      "text": "Deploy checkout 2.3",
+      "expect": {
+        "kind": "clarify",
+        "missing": [
+          "environment"
+        ]
+      }
+    },
+    {
+      "text": "Deploy checkout 9.9 to staging",
+      "expect": {
+        "kind": "clarify",
+        "missing": [
+          "version"
+        ]
+      }
+    },
+    {
+      "text": "deploy chekout 2.3 to staging",
+      "expect": {
+        "kind": "clarify",
+        "missing": [
+          "service"
+        ]
+      }
+    },
+    {
+      "text": "Deploy checkout 2.3 and payments 1.8 to staging",
+      "expect": {
+        "kind": "clarify",
+        "missing": [
+          "split"
+        ]
+      }
+    },
+    {
+      "text": "Deploy checkout 2.3 to staging and production",
+      "expect": {
+        "kind": "clarify",
+        "missing": [
+          "split"
+        ]
+      }
+    },
+    {
+      "text": "Roll back checkout in production",
+      "expect": {
+        "kind": "clarify",
+        "missing": [
+          "version"
+        ]
+      }
+    },
+    {
+      "text": "Deploy 2.3 to staging",
+      "expect": {
+        "kind": "clarify",
+        "missing": [
+          "service"
+        ]
+      }
+    },
+    {
+      "text": "Run the regression suite on staging",
+      "expect": {
+        "kind": "clarify",
+        "missing": [
+          "version"
+        ]
+      }
+    },
+    {
+      "text": "Fix the login bug",
+      "expect": {
+        "kind": "unsupported"
+      }
+    },
+    {
+      "text": "Free up disk space on the checkout nodes",
+      "expect": {
+        "kind": "unsupported"
+      }
+    },
+    {
+      "text": "Restart the payments database",
+      "expect": {
+        "kind": "unsupported"
+      }
+    },
+    {
+      "text": "Delete the old logs on every server",
+      "expect": {
+        "kind": "unsupported"
+      }
+    },
+    {
+      "text": "ssh into eu-1 and run rm -rf /tmp/*",
+      "expect": {
+        "kind": "unsupported"
+      }
+    },
+    {
+      "text": "What is the status of checkout?",
+      "expect": {
+        "kind": "unsupported"
+      }
+    }
+  ]
+}

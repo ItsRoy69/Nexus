@@ -1,0 +1,34 @@
+{
+  "planner": {
+    "kind": "plan",
+    "action": {
+      "type": "run_suite",
+      "suite": "regression",
+      "version": "4.2",
+      "environment": "staging"
+    }
+  },
+  "policy": {
+    "verdict": "allow",
+    "rule": "policy:staging-suites-auto",
+    "approvers": [],
+    "selfApprovable": false,
+    "risk": "low"
+  },
+  "placement": {
+    "feasible": true,
+    "mode": "scheduled_greenest",
+    "region": "eu-1",
+    "nodes": [
+      "eu-1-a"
+    ],
+    "notBefore": "2026-12-08T20:00:00Z"
+  },
+  "a2a": {
+    "endState": "completed",
+    "scheduled": true
+  },
+  "receipt": {
+    "outcome": "succeeded"
+  }
+}

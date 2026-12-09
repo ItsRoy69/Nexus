@@ -1,0 +1,67 @@
+{
+  "contextId": "ctx_01KEQ000000000000000000DM2",
+  "siteId": "golden-site",
+  "issue": {
+    "key": "DEMO-2",
+    "id": "10002",
+    "projectKey": "DEMO",
+    "summary": "Run the 4.2 regression suite",
+    "descriptionText": "Run regression 4.2 on staging before the 4.2 release. Any time before Wednesday night is fine.",
+    "descriptionTruncated": false,
+    "issueType": "Task",
+    "status": "To Do",
+    "statusCategory": "new",
+    "priority": "Medium",
+    "labels": [],
+    "components": [
+      "qa"
+    ],
+    "fixVersions": [
+      {
+        "name": "4.2",
+        "releaseDate": "2026-12-10"
+      }
+    ],
+    "dueDate": "2026-12-09",
+    "updatedAt": "2026-12-08T13:40:00Z",
+    "url": "https://example.atlassian.net/browse/DEMO-2",
+    "reporterAccountId": "acct-demo-requester",
+    "componentLeads": []
+  },
+  "triggerText": null,
+  "links": [],
+  "freezes": [],
+  "freezeErrors": [],
+  "runbooks": [],
+  "residency": {
+    "allowedRegions": null,
+    "matchedLabels": []
+  },
+  "goals": [
+    {
+      "name": "Cut deploy emissions 30% by Q2",
+      "carbonFocus": true
+    }
+  ],
+  "sources": [
+    {
+      "kind": "fixture",
+      "title": "DEMO-2 golden context"
+    },
+    {
+      "kind": "issue",
+      "title": "DEMO-2",
+      "url": "https://example.atlassian.net/browse/DEMO-2",
+      "id": "10002"
+    }
+  ],
+  "inaccessible": [],
+  "unread": [],
+  "budget": {
+    "calls": 0,
+    "elapsedMs": 0,
+    "exhausted": false
+  },
+  "readAt": "2026-12-08T14:00:00Z",
+  "origin": "fixture"
+}

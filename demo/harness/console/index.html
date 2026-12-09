@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NEXUS · local console</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="icon" href="nexus.svg" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <img src="nexus.svg" alt="" width="28" height="28" />
+        <div>
+          <div class="brand-name">NEXUS</div>
+          <div class="brand-tag">Assign it. Approve it. Prove it.</div>
+        </div>
+      </div>
+      <nav class="tabs" id="tabs">
+        <button type="button" data-view="work" class="tab active">Work items</button>
+        <button type="button" data-view="deployments" class="tab">Deployments</button>
+        <button type="button" data-view="infra" class="tab">Infrastructure</button>
+        <button type="button" data-view="settings" class="tab">Settings</button>
+      </nav>
+      <div class="persona">
+        <span class="dev-badge" title="Development only: signs calls with test tokens">Local console · test mode</span>
+        <label for="persona">Acting as</label>
+        <select id="persona"></select>
+      </div>
+    </header>
+    <main id="main"></main>
+    <div id="modal-root"></div>
+    <div id="toast" class="toast" hidden></div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

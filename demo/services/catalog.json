@@ -1,0 +1,120 @@
+[
+  {
+    "name": "checkout",
+    "kind": "service",
+    "displayName": "Checkout",
+    "runtime": {
+      "type": "node",
+      "manager": "supervised"
+    },
+    "port": 8080,
+    "healthPath": "/healthz",
+    "environments": [
+      "staging",
+      "production"
+    ],
+    "tier": "critical",
+    "dependencies": [
+      "payments"
+    ],
+    "configurationItems": [
+      "checkout-api"
+    ],
+    "versions": [
+      {
+        "version": "2.2",
+        "artifact": {
+          "type": "tarball",
+          "ref": "http://artifacts:8090/checkout-2.2.tgz",
+          "sha256": "33ba0c99f06e2e8f498f693ea578c9ea24aaae168735a3551a178a4051c827dd"
+        },
+        "releasedAt": "2026-10-06T09:00:00Z"
+      },
+      {
+        "version": "2.3",
+        "artifact": {
+          "type": "tarball",
+          "ref": "http://artifacts:8090/checkout-2.3.tgz",
+          "sha256": "46db5244acb58e5f62c61b8bcd3b08e020d1e87cc3f260523321fe3bb196b79e"
+        },
+        "releasedAt": "2026-11-03T09:00:00Z"
+      },
+      {
+        "version": "2.4",
+        "artifact": {
+          "type": "tarball",
+          "ref": "http://artifacts:8090/checkout-2.4.tgz",
+          "sha256": "d46267fdaf0554ed53cd035239ddd5a2932495232d00c7cc0a6ef4affdc91d7d"
+        },
+        "releasedAt": "2026-12-01T09:00:00Z"
+      }
+    ]
+  },
+  {
+    "name": "payments",
+    "kind": "service",
+    "displayName": "Payments",
+    "runtime": {
+      "type": "python",
+      "manager": "supervised"
+    },
+    "port": 8081,
+    "healthPath": "/healthz",
+    "environments": [
+      "staging",
+      "production"
+    ],
+    "tier": "critical",
+    "dependencies": [],
+    "configurationItems": [
+      "payments-api"
+    ],
+    "versions": [
+      {
+        "version": "1.8",
+        "artifact": {
+          "type": "tarball",
+          "ref": "http://artifacts:8090/payments-1.8.tgz",
+          "sha256": "55e36dc04497ee350955eb70c7253ec3c86f57b30ac53f442de4def2a8907c9e"
+        },
+        "releasedAt": "2026-11-17T09:00:00Z"
+      }
+    ]
+  },
+  {
+    "name": "regression",
+    "kind": "suite",
+    "displayName": "Regression suite",
+    "runtime": {
+      "type": "binary",
+      "manager": "supervised",
+      "entrypoint": [
+        "./regression.sh"
+      ]
+    },
+    "healthPath": "/healthz",
+    "environments": [
+      "staging",
+      "production"
+    ],
+    "tier": "standard",
+    "dependencies": [
+      "checkout",
+      "payments"
+    ],
+    "configurationItems": [
+      "regression-suite"
+    ],
+    "versions": [
+      {
+        "version": "4.2",
+        "artifact": {
+          "type": "tarball",
+          "ref": "http://artifacts:8090/regression-4.2.tgz",
+          "sha256": "53a653e8303bc223d198dea4302b5e8f79671a020958079a3502738432e94295"
+        },
+        "releasedAt": "2026-11-24T09:00:00Z"
+      }
+    ]
+  }
+]

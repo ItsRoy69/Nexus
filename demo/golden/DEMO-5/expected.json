@@ -1,0 +1,16 @@
+{
+  "planner": {
+    "kind": "unsupported"
+  },
+  "policy": {
+    "verdict": "deny",
+    "rule": "unsupported"
+  },
+  "placement": null,
+  "a2a": {
+    "endState": "rejected"
+  },
+  "receipt": {
+    "outcome": "rejected"
+  }
+}

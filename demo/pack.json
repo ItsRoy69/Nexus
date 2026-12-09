@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "description": "C13 demo pack. POST /panel/v1/demo/attach replaces {{approver}} with the demo approver's account ID, fills services from demo/services/catalog.json and validates the result as SiteSettings. Dates in the demo's work items are relative to the day the pack is applied (D12).",
+  "settings": {
+    "version": 0,
+    "timeZone": "Asia/Kolkata",
+    "environments": [
+      {
+        "name": "staging",
+        "aliases": [
+          "stg",
+          "stage",
+          "staging-env"
+        ],
+        "production": false,
+        "approvers": [],
+        "requireNamedApprover": false,
+        "allowSelfApproval": true
+      },
+      {
+        "name": "production",
+        "aliases": [
+          "prod",
+          "prd",
+          "live"
+        ],
+        "production": true,
+        "approvers": [
+          "{{approver}}"
+        ],
+        "requireNamedApprover": true,
+        "allowSelfApproval": false
+      }
+    ],
+    "regions": [
+      {
+        "name": "eu-1",
+        "gridZone": "DE",
+        "residencyLabels": [
+          "eu-data",
+          "gdpr"
+        ]
+      },
+      {
+        "name": "in-1",
+        "gridZone": "IN-SO",
+        "residencyLabels": [
+          "in-data"
+        ]
+      }
+    ],
+    "services": [],
+    "approvalPolicies": [
+      {
+        "id": "prod-named",
+        "description": "Production changes need the release manager.",
+        "match": {
+          "environments": [
+            "production"
+          ]
+        },
+        "effect": "named",
+        "approvers": [
+          "{{approver}}"
+        ],
+        "reason": "Production changes need approval from the release manager."
+      },
+      {
+        "id": "staging-suites-auto",
+        "description": "Test runs in staging go ahead on their own.",
+        "match": {
+          "environments": [
+            "staging"
+          ],
+          "actionTypes": [
+            "run_suite"
+          ]
+        },
+        "effect": "auto_approve",
+        "reason": "Test runs in staging are approved automatically."
+      },
+      {
+        "id": "staging-requester",
+        "description": "The requester may approve staging changes.",
+        "match": {
+          "environments": [
+            "staging"
+          ],
+          "actionTypes": [
+            "deploy",
+            "rollback"
+          ]
+        },
+        "effect": "requester",
+        "reason": "Staging changes can be approved by the person who asked."
+      }
+    ],
+    "autoApprove": {
+      "actionTypes": [
+        "run_suite"
+      ],
+      "environments": [
+        "staging"
+      ]
+    },
+    "ecoMode": "balanced",
+    "carbonWeight": 0.5,
+    "goals": [
+      {
+        "name": "Cut deploy emissions 30% by Q2",
+        "carbonFocus": true
+      }
+    ],
+    "sources": {
+      "freezeLabel": "nexus-freeze",
+      "runbookLabel": "nexus-runbook",
+      "confluenceSpaces": [
+        "NXDEMO"
+      ]
+    },
+    "transitionStatus": "Ready to deploy",
+    "planTtlSec": 86400,
+    "handoffAfterSec": 2700,
+    "limits": {
+      "runsConcurrent": 2,
+      "runsPerHour": 20,
+      "queueCap": 10
+    },
+    "sandbox": {
+      "attached": false,
+      "attachedAt": null,
+      "lastError": null
+    },
+    "demo": {
+      "projectKey": null,
+      "approverAccountId": null
+    }
+  }
+}

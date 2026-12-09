@@ -1,0 +1,61 @@
+# Cloud service (owner M2): apps/remote. Development only: test mode (harness test tokens, local
+# Jira sink) and the fixture context reader; runs go to the real fleet. Secrets come from the root
+# .env (npm run dev:secrets). Published on 127.0.0.1 only.
+services:
+  cloud:
+    build:
+      context: ../..
+      dockerfile: apps/remote/Dockerfile
+    image: nexus-cloud:dev
+    environment:
+      NEXUS_ENV: development
+      NEXUS_TEST_MODE: "1"
+      NEXUS_TEST_TOKEN_SECRET: ${NEXUS_TEST_TOKEN_SECRET:?run npm run dev:secrets}
+      NEXUS_HOST: 0.0.0.0
+      NEXUS_CLOUD_PORT: "8080"
+      NEXUS_PUBLIC_URL: ${NEXUS_PUBLIC_URL:-http://localhost:8080}
+      NEXUS_CALLBACK_URL: http://cloud:8080/internal/v1/run-events
+      NEXUS_DEMO_DIR: /app/demo
+      DATABASE_URL: postgres://nexus_cloud:${NEXUS_CLOUD_DB_PASSWORD:?run npm run dev:secrets}@postgres:5432/nexus
+      FORGE_APP_ID: ${FORGE_APP_ID:-}
+      FLEET_URL: http://fleet:8081
+      FLEET_SERVICE_TOKEN: ${FLEET_SERVICE_TOKEN:?run npm run dev:secrets}
+      RUN_EVENTS_HMAC_SECRET: ${RUN_EVENTS_HMAC_SECRET:?run npm run dev:secrets}
+      LEDGER_SIGNING_SEED: ${LEDGER_SIGNING_SEED:?run npm run dev:secrets}
+      LEDGER_SIGNING_KEY_ID: ${LEDGER_SIGNING_KEY_ID:-ledger-dev}
+      STUB_CONTEXT: "1"
+      STUB_FLEET: "0"
+      STUB_ECOROUTE: ${STUB_ECOROUTE:-0}
+      STUB_LEDGER: ${STUB_LEDGER:-0}
+      CARBON_SOURCE: replay
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      NEXUS_LLM_MODEL: ${NEXUS_LLM_MODEL:-claude-sonnet-5-5}
+      NEXUS_LLM_MONTHLY_CALLS: ${NEXUS_LLM_MONTHLY_CALLS:-5000}
+      NEXUS_LLM_DAILY_CALLS_PER_SITE: ${NEXUS_LLM_DAILY_CALLS_PER_SITE:-200}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    ports:
+      - "127.0.0.1:${NEXUS_CLOUD_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      fleet:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8080/healthz',{signal:AbortSignal.timeout(3000)}).then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 4s
+      start_period: 30s
+      retries: 24
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped

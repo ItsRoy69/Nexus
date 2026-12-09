@@ -1,0 +1,21 @@
+{
+  "name": "@nexus/harness",
+  "version": "0.1.0",
+  "private": true,
+  "description": "C15 end-to-end harness: plays Jira against a running NEXUS stack and checks the goldens.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "nexus-harness": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "start": "tsx src/cli.ts",
+    "test": "vitest run",
+    "console": "tsx src/console.ts"
+  },
+  "dependencies": {
+    "@nexus/contracts": "*"
+  }
+}

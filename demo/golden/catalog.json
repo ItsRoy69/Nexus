@@ -1,0 +1,135 @@
+[
+  {
+    "name": "checkout",
+    "kind": "service",
+    "displayName": "Checkout",
+    "runtime": {
+      "type": "node",
+      "manager": "systemd",
+      "entrypoint": [
+        "node",
+        "{releaseDir}/server.js"
+      ]
+    },
+    "port": 9001,
+    "healthPath": "/healthz",
+    "environments": [
+      "staging",
+      "production"
+    ],
+    "tier": "critical",
+    "dependencies": [
+      "payments"
+    ],
+    "configurationItems": [
+      "CI-CHECKOUT-WEB"
+    ],
+    "versions": [
+      {
+        "version": "2.2",
+        "artifact": {
+          "type": "tarball",
+          "ref": "http://artifacts:8090/checkout-2.2.tgz",
+          "sha256": "7ee9c33f5920728acc8bc70cf61a45d9de769471c6d6dc654e528a36275a8a89"
+        }
+      },
+      {
+        "version": "2.3",
+        "artifact": {
+          "type": "tarball",
+          "ref": "http://artifacts:8090/checkout-2.3.tgz",
+          "sha256": "27747ac6849a358d903a4c536bb85a7e4345604a26862f0732896beee3c100e3"
+        }
+      },
+      {
+        "version": "2.4",
+        "artifact": {
+          "type": "tarball",
+          "ref": "http://artifacts:8090/checkout-2.4.tgz",
+          "sha256": "40df2a10a5da1ec652159058bfc9e4fd822ae113c67ea0869c8b6638928c6864"
+        }
+      }
+    ]
+  },
+  {
+    "name": "payments",
+    "kind": "service",
+    "displayName": "Payments",
+    "runtime": {
+      "type": "python",
+      "manager": "systemd",
+      "entrypoint": [
+        "python3",
+        "{releaseDir}/app.py"
+      ]
+    },
+    "port": 9002,
+    "healthPath": "/healthz",
+    "environments": [
+      "staging",
+      "production"
+    ],
+    "tier": "critical",
+    "dependencies": [],
+    "configurationItems": [
+      "CI-PAYMENTS-API"
+    ],
+    "versions": [
+      {
+        "version": "1.7",
+        "artifact": {
+          "type": "tarball",
+          "ref": "http://artifacts:8090/payments-1.7.tgz",
+          "sha256": "a66216c6d378b2a24f245056dc70d463b705041b0baffe6a2d1cc9b0b52f967a"
+        }
+      },
+      {
+        "version": "1.8",
+        "artifact": {
+          "type": "tarball",
+          "ref": "http://artifacts:8090/payments-1.8.tgz",
+          "sha256": "9483fbee029729c16146f83f806643fdb7b2e0e8ea1eb55158f36d1172792eeb"
+        }
+      }
+    ]
+  },
+  {
+    "name": "regression",
+    "kind": "suite",
+    "displayName": "Regression suite",
+    "runtime": {
+      "type": "binary",
+      "manager": "systemd",
+      "entrypoint": [
+        "{releaseDir}/bin/regression"
+      ]
+    },
+    "healthPath": "/healthz",
+    "environments": [
+      "staging"
+    ],
+    "tier": "standard",
+    "dependencies": [],
+    "configurationItems": [
+      "CI-QA-REGRESSION"
+    ],
+    "versions": [
+      {
+        "version": "4.1",
+        "artifact": {
+          "type": "tarball",
+          "ref": "http://artifacts:8090/regression-4.1.tgz",
+          "sha256": "df01a49d295adf915968253087392684097cf31e888b801e09108130e6abaf69"
+        }
+      },
+      {
+        "version": "4.2",
+        "artifact": {
+          "type": "tarball",
+          "ref": "http://artifacts:8090/regression-4.2.tgz",
+          "sha256": "a595f024e217dbbb43cb83224e916acce96cdb0b6fb8f4160e4c969cd6c0bd90"
+        }
+      }
+    ]
+  }
+]

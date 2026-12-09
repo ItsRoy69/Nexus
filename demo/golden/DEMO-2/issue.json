@@ -1,0 +1,13 @@
+{
+  "key": "DEMO-2",
+  "id": "10002",
+  "projectKey": "DEMO",
+  "invocation": "assign",
+  "jiraInvocationType": "ISSUE_ASSIGNMENT",
+  "summary": "Run the 4.2 regression suite",
+  "description": "Run regression 4.2 on staging before the 4.2 release. Any time before Wednesday night is fine.",
+  "comment": null,
+  "requester": "requester",
+  "approval": null,
+  "runNow": true
+}

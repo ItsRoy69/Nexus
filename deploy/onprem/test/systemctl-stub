@@ -1,0 +1,133 @@
+#!/bin/sh
+# Test stand-in for systemctl, used only by deploy/onprem/test inside a throwaway container; never
+# install it on a real host. Every call is logged to /var/log/systemctl-stub.log. nexus-agent.service
+# runs as a background process started from the unit file's own EnvironmentFile= and ExecStart=, so
+# the files install.sh writes are what start the agent. Other units are only logged.
+log=/var/log/systemctl-stub.log
+dir=/run/systemctl-stub
+unit=/etc/systemd/system/nexus-agent.service
+pidfile=$dir/nexus-agent.pid
+mkdir -p "$dir"
+printf '%s\n' "$*" >>"$log"
+
+quiet=0
+now=0
+value=0
+words=
+for a in "$@"; do
+	case $a in
+	-q | --quiet) quiet=1 ;;
+	--now) now=1 ;;
+	--value) value=1 ;;
+	-*) ;;
+	*) words="$words $a" ;;
+	esac
+done
+set -f
+# shellcheck disable=SC2086 # split the collected words back into arguments, without globbing
+set -- $words
+set +f
+cmd=${1:-}
+[ $# -eq 0 ] || shift
+
+is_agent() {
+	case $1 in nexus-agent | nexus-agent.service) return 0 ;; esac
+	return 1
+}
+running() {
+	[ -f "$pidfile" ] || return 1
+	pid=$(cat "$pidfile")
+	[ -d "/proc/$pid" ] || return 1
+	! grep -q '^State:[[:space:]]*Z' "/proc/$pid/status" 2>/dev/null
+}
+start_agent() {
+	running && return 0
+	if [ ! -f "$unit" ]; then
+		echo "Failed to start nexus-agent.service: Unit nexus-agent.service not found." >&2
+		return 5
+	fi
+	envf=$(sed -n 's/^EnvironmentFile=-\{0,1\}//p' "$unit" | head -n 1)
+	execs=$(sed -n 's/^ExecStart=//p' "$unit" | head -n 1)
+	(
+		set -a
+		# shellcheck disable=SC1090 # the unit's environment file
+		[ -z "$envf" ] || . "$envf"
+		set +a
+		# shellcheck disable=SC2086 # ExecStart is a plain argv here
+		exec $execs
+	) >>/var/log/nexus-agent.log 2>&1 </dev/null &
+	echo $! >"$pidfile"
+	return 0
+}
+stop_agent() {
+	if running; then
+		kill "$(cat "$pidfile")" 2>/dev/null
+		i=0
+		while running && [ "$i" -lt 150 ]; do
+			sleep 0.1
+			i=$((i + 1))
+		done
+		! running || kill -9 "$(cat "$pidfile")" 2>/dev/null
+	fi
+	rm -f "$pidfile"
+}
+
+rc=0
+case $cmd in
+daemon-reload | reset-failed) ;;
+enable | disable)
+	for u in "$@"; do
+		is_agent "$u" || continue
+		if [ "$cmd" = enable ]; then
+			touch "$dir/nexus-agent.enabled"
+			[ "$now" = 0 ] || start_agent || rc=$?
+		else
+			rm -f "$dir/nexus-agent.enabled"
+			[ "$now" = 0 ] || stop_agent
+		fi
+	done
+	;;
+start)
+	for u in "$@"; do
+		! is_agent "$u" || start_agent || rc=$?
+	done
+	;;
+restart)
+	for u in "$@"; do
+		if is_agent "$u"; then
+			stop_agent
+			start_agent || rc=$?
+		fi
+	done
+	;;
+stop)
+	for u in "$@"; do
+		! is_agent "$u" || stop_agent
+	done
+	;;
+is-active)
+	if is_agent "${1:-}" && running; then
+		[ "$quiet" = 1 ] || echo active
+	else
+		[ "$quiet" = 1 ] || echo inactive
+		rc=3
+	fi
+	;;
+is-enabled)
+	if is_agent "${1:-}" && [ -f "$dir/nexus-agent.enabled" ]; then
+		[ "$quiet" = 1 ] || echo enabled
+	else
+		[ "$quiet" = 1 ] || echo disabled
+		rc=1
+	fi
+	;;
+show)
+	# Only --property=NRestarts is asked for; this stand-in never restarts anything by itself.
+	if [ "$value" = 1 ]; then echo 0; else echo NRestarts=0; fi
+	;;
+*)
+	echo "systemctl stand-in: '$cmd' is not simulated" >&2
+	rc=1
+	;;
+esac
+exit "$rc"

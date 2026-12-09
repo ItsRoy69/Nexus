@@ -1,0 +1,32 @@
+{
+  "planner": {
+    "kind": "plan",
+    "action": {
+      "type": "run_suite",
+      "suite": "regression",
+      "version": "4.2",
+      "environment": "staging"
+    }
+  },
+  "policy": {
+    "verdict": "allow",
+    "rule": "policy:staging-suites-auto",
+    "approvers": [],
+    "selfApprovable": false,
+    "risk": "low"
+  },
+  "placement": {
+    "feasible": true,
+    "mode": "now_fastest",
+    "region": "eu-1",
+    "nodes": [
+      "eu-1-a"
+    ]
+  },
+  "a2a": {
+    "endState": "completed"
+  },
+  "receipt": {
+    "outcome": "succeeded"
+  }
+}

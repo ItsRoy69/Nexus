@@ -1,0 +1,51 @@
+# Fleet service (owner M3): services/fleet. Development only: FLEET_ENV=development lets the
+# fleet generate its node CA under the fleet-data volume and lets the sandbox nodes enrol with
+# FLEET_BOOTSTRAP_TOKEN. C8 (bearer FLEET_SERVICE_TOKEN) is on the compose network and on
+# 127.0.0.1; the C9 node API (TLS, mTLS after enrolment) is on the compose network only.
+services:
+  fleet:
+    build:
+      context: ../..
+      dockerfile: services/fleet/Dockerfile
+    image: nexus-fleet:dev
+    environment:
+      FLEET_ENV: development
+      FLEET_DATABASE_URL: postgres://nexus_fleet:${NEXUS_FLEET_DB_PASSWORD:?run npm run dev:secrets}@postgres:5432/nexus
+      FLEET_HTTP_ADDR: ":8081"
+      FLEET_NODE_ADDR: ":8443"
+      FLEET_SERVICE_TOKEN: ${FLEET_SERVICE_TOKEN:?run npm run dev:secrets}
+      RUN_EVENTS_HMAC_SECRET: ${RUN_EVENTS_HMAC_SECRET:?run npm run dev:secrets}
+      FLEET_SIGNING_SEED: ${FLEET_SIGNING_SEED:?run npm run dev:secrets}
+      FLEET_SIGNING_KEY_ID: ${FLEET_SIGNING_KEY_ID:-fleet-dev}
+      FLEET_NODE_API_URL: ${FLEET_NODE_API_URL:-https://fleet:8443}
+      FLEET_BOOTSTRAP_TOKEN: ${FLEET_BOOTSTRAP_TOKEN:?run npm run dev:secrets}
+      FLEET_MAX_CONCURRENT_RUNS: ${FLEET_MAX_CONCURRENT_RUNS:-6}
+      FLEET_SITE_MAX_CONCURRENT_RUNS: ${FLEET_SITE_MAX_CONCURRENT_RUNS:-2}
+      FLEET_DATA_DIR: /var/lib/nexus-fleet
+      FLEET_SANDBOX_FILE: /etc/nexus-fleet/sandbox.json
+    volumes:
+      - fleet-data:/var/lib/nexus-fleet
+      # The CA fingerprint and certificate (public data only), re-published at every start, for
+      # the sandbox nodes to pin. A named volume, so the fleet's uid can write it on any host.
+      - fleet-public:/var/lib/nexus-fleet/public
+      - ../fleet/sandbox.json:/etc/nexus-fleet/sandbox.json:ro
+    ports:
+      - "127.0.0.1:${NEXUS_FLEET_PORT:-8081}:8081"
+    expose:
+      - "8443"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/nexus-fleet", "healthcheck"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+volumes:
+  fleet-data:
+  fleet-public:

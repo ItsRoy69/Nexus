@@ -1,0 +1,28 @@
+{
+  "nodes": [
+    {
+      "name": "eu-1-a",
+      "region": "eu-1",
+      "gridZone": "DE",
+      "environments": ["staging"],
+      "power": { "idleW": 35, "maxW": 120 },
+      "costPerHour": { "amount": 0.05, "currency": "USD" }
+    },
+    {
+      "name": "eu-1-b",
+      "region": "eu-1",
+      "gridZone": "DE",
+      "environments": ["production"],
+      "power": { "idleW": 35, "maxW": 120 },
+      "costPerHour": { "amount": 0.05, "currency": "USD" }
+    },
+    {
+      "name": "in-1-a",
+      "region": "in-1",
+      "gridZone": "IN-SO",
+      "environments": ["staging"],
+      "power": { "idleW": 35, "maxW": 120 },
+      "costPerHour": { "amount": 0.05, "currency": "USD" }
+    }
+  ]
+}

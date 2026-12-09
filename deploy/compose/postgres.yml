@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: nexus
+      POSTGRES_USER: nexus_admin
+      POSTGRES_PASSWORD: ${NEXUS_PG_ADMIN_PASSWORD:?run npm run dev:secrets}
+      NEXUS_CLOUD_DB_PASSWORD: ${NEXUS_CLOUD_DB_PASSWORD:?run npm run dev:secrets}
+      NEXUS_FLEET_DB_PASSWORD: ${NEXUS_FLEET_DB_PASSWORD:?run npm run dev:secrets}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../postgres/init.sql:/docker-entrypoint-initdb.d/10-nexus.sql:ro
+    ports:
+      - "127.0.0.1:${NEXUS_PG_PORT:-55432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nexus_admin -d nexus"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pgdata:

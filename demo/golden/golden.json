@@ -1,0 +1,10 @@
+{
+  "description": "Anchor for the goldens. Every timestamp in DEMO-n/context.json, nodes.json and carbon.json is pinned to this moment. The fixture context reader shifts them to the real clock when the stack runs (timestamps by the exact difference, dates by whole days), so the scenarios behave the same on any day.",
+  "now": "2026-12-08T14:00:00Z",
+  "siteId": "golden-site",
+  "timeZone": "Asia/Kolkata",
+  "accounts": {
+    "requester": "acct-demo-requester",
+    "approver": "acct-demo-approver"
+  }
+}

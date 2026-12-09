@@ -1,0 +1,36 @@
+{
+  "planner": {
+    "kind": "plan",
+    "action": {
+      "type": "deploy",
+      "service": "checkout",
+      "version": "2.3",
+      "environment": "staging",
+      "strategy": "canary"
+    }
+  },
+  "policy": {
+    "verdict": "needs_approval",
+    "rule": "policy:staging-requester",
+    "approvers": [
+      "requester"
+    ],
+    "selfApprovable": true,
+    "risk": "low"
+  },
+  "placement": {
+    "feasible": true,
+    "mode": "now_greenest",
+    "region": "eu-1",
+    "nodes": [
+      "eu-1-a",
+      "eu-1-b"
+    ]
+  },
+  "a2a": {
+    "endState": "completed"
+  },
+  "receipt": {
+    "outcome": "succeeded"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "contextId": "ctx_01KEQ000000000000000000DM3",
+  "siteId": "golden-site",
+  "issue": {
+    "key": "DEMO-3",
+    "id": "10003",
+    "projectKey": "DEMO",
+    "summary": "Run the 4.2 regression suite",
+    "descriptionText": "Re-run regression 4.2 on staging to check the fix for the checkout outage in DEMO-30.",
+    "descriptionTruncated": false,
+    "issueType": "Task",
+    "status": "To Do",
+    "statusCategory": "new",
+    "priority": "High",
+    "labels": [],
+    "components": [
+      "qa"
+    ],
+    "fixVersions": [],
+    "dueDate": "2026-12-09",
+    "updatedAt": "2026-12-08T13:40:00Z",
+    "url": "https://example.atlassian.net/browse/DEMO-3",
+    "reporterAccountId": "acct-demo-requester",
+    "componentLeads": []
+  },
+  "triggerText": null,
+  "links": [
+    {
+      "key": "DEMO-30",
+      "relation": "relates to",
+      "summary": "Checkout returns 502 for some shoppers",
+      "issueType": "Incident",
+      "status": "In Progress",
+      "statusCategory": "indeterminate",
+      "priority": "Highest",
+      "labels": [
+        "incident"
+      ],
+      "isOpenIncident": true,
+      "url": "https://example.atlassian.net/browse/DEMO-30"
+    }
+  ],
+  "freezes": [],
+  "freezeErrors": [],
+  "runbooks": [],
+  "residency": {
+    "allowedRegions": null,
+    "matchedLabels": []
+  },
+  "goals": [
+    {
+      "name": "Cut deploy emissions 30% by Q2",
+      "carbonFocus": true
+    }
+  ],
+  "sources": [
+    {
+      "kind": "fixture",
+      "title": "DEMO-3 golden context"
+    },
+    {
+      "kind": "issue",
+      "title": "DEMO-3",
+      "url": "https://example.atlassian.net/browse/DEMO-3",
+      "id": "10003"
+    }
+  ],
+  "inaccessible": [],
+  "unread": [],
+  "budget": {
+    "calls": 0,
+    "elapsedMs": 0,
+    "exhausted": false
+  },
+  "readAt": "2026-12-08T14:00:00Z",
+  "origin": "fixture"
+}

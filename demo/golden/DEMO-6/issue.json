@@ -1,0 +1,17 @@
+{
+  "key": "DEMO-6",
+  "id": "10006",
+  "projectKey": "DEMO",
+  "invocation": "assign",
+  "jiraInvocationType": "ISSUE_ASSIGNMENT",
+  "summary": "Deploy checkout 2.4 to staging",
+  "description": "Checkout 2.4 moves the address form to the new API. Please deploy it to staging.",
+  "comment": null,
+  "requester": "requester",
+  "approval": {
+    "by": "requester",
+    "decision": "approved",
+    "note": null
+  },
+  "runNow": false
+}

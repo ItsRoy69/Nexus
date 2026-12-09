@@ -1,0 +1,17 @@
+{
+  "key": "DEMO-7",
+  "id": "10007",
+  "projectKey": "DEMO",
+  "invocation": "assign",
+  "jiraInvocationType": "ISSUE_ASSIGNMENT",
+  "summary": "Deploy checkout 2.3 to production for EU customers",
+  "description": "Checkout 2.3 passed QA in staging. This release handles EU customer data, so it has to stay on EU servers.",
+  "comment": null,
+  "requester": "requester",
+  "approval": {
+    "by": "approver",
+    "decision": "approved",
+    "note": null
+  },
+  "runNow": false
+}
