@@ -29,6 +29,9 @@ Built for Codegeist 2026 on Atlassian Forge. The product and technical specifica
 Needs Docker with Compose, Node 22.12+ (24 recommended) and npm 11 (`npx -y npm@11`). Go is
 optional: Go tooling runs in the `golang:1.27` container when it is not installed.
 
+On Windows, run these commands from WSL2 with Docker Desktop's WSL integration enabled. The
+development stack is started with `npm run dev:up`; there is no `npm run dev` script.
+
 ```bash
 npx -y npm@11 install
 ```
