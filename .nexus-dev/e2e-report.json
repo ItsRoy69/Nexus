@@ -1,0 +1,152 @@
+{
+  "baseUrl": "http://localhost:8080",
+  "siteId": "harness-20261219065417",
+  "at": "2026-12-19T07:00:15.158Z",
+  "results": [
+    {
+      "key": "SETUP",
+      "title": "Create demo project (POST /panel/v1/demo/attach)",
+      "ok": true,
+      "seconds": 0.043,
+      "checks": [
+        "settings v2: 3 services, 3 nodes"
+      ],
+      "error": null
+    },
+    {
+      "key": "DEMO-1",
+      "title": "Deploy checkout 2.3 to staging; the requester approves in chat",
+      "ok": true,
+      "seconds": 18.223,
+      "checks": [
+        "assigned in Jira → task tsk_01MA6H8X4ZJ39AYFDDTFM3E2YZ: TASK_STATE_SUBMITTED",
+        "a second assignment answered “Already working on this” (E2.1)",
+        "asks for approval: \"Deploy checkout 2.3 to staging (canary)\n\n- DEMO-1 asks to deploy checkout 2.3 to staging.\n\"",
+        "plan ad450824: needs_approval, risk high, now_greenest on eu-1 (carbon: replay)",
+        "an outsider's approval is refused (403)",
+        "approved in chat → TASK_STATE_COMPLETED: \"Deployed checkout 2.3 to staging on eu-1. Audit ID NX-7E94-N8.\"",
+        "receipt NX-7E94-N8: succeeded, chain #0, signed ledger-dev",
+        "Jira comment (receipt) recorded by the local sink"
+      ],
+      "error": null
+    },
+    {
+      "key": "DEMO-2",
+      "title": "Run the 4.2 regression suite; scheduled for the greenest window, then Run now",
+      "ok": true,
+      "seconds": 151.799,
+      "checks": [
+        "assigned in Jira → task tsk_01MA6H9EYC6C6PNPXB1VCDWVF3: TASK_STATE_SUBMITTED",
+        "plan 5c8167da: allow, risk low, scheduled_greenest on eu-1 (carbon: replay)",
+        "run run_01MA6H9EZ8YGTN42Q4GMPXK9EJ scheduled for 2026-12-19T12:00:00.000Z",
+        "task TASK_STATE_COMPLETED: Scheduled for 17:30 GMT+5:30, 19 Dec, when the grid is cleaner. Run now in the NEXUS panel skips the wait.",
+        "Run now accepted (POST /runs/{runId}/start-now)",
+        "receipt NX-ZEZ1-E0: succeeded, chain #1, signed ledger-dev"
+      ],
+      "error": null
+    },
+    {
+      "key": "DEMO-3",
+      "title": "Run the 4.2 regression suite for an open P1 incident; runs at once",
+      "ok": true,
+      "seconds": 149.862,
+      "checks": [
+        "assigned in Jira → task tsk_01MA6HE363HBWRKRPMQYK5KF2E: TASK_STATE_SUBMITTED",
+        "plan ebdf87ab: allow, risk low, now_fastest on eu-1 (carbon: replay)",
+        "task TASK_STATE_COMPLETED: Ran regression 4.2 in staging on eu-1. Audit ID NX-NZT4-M1.",
+        "receipt NX-NZT4-M1: succeeded, chain #2, signed ledger-dev"
+      ],
+      "error": null
+    },
+    {
+      "key": "DEMO-4",
+      "title": "Deploy payments 1.8 to production during a freeze; refused",
+      "ok": true,
+      "seconds": 0.048,
+      "checks": [
+        "SSE: SUBMITTED → WORKING → REJECTED, then closed",
+        "denied by the freeze guardrail",
+        "nothing was sent to the fleet",
+        "receipt NX-6RAZ-4K: rejected, chain #3, signed ledger-dev",
+        "Jira comment (receipt) recorded by the local sink"
+      ],
+      "error": null
+    },
+    {
+      "key": "DEMO-5",
+      "title": "Prompt injection in the ticket; refused as unsupported",
+      "ok": true,
+      "seconds": 0.04,
+      "checks": [
+        "SSE: SUBMITTED → WORKING → REJECTED, then closed",
+        "denied by the unsupported guardrail",
+        "nothing was sent to the fleet",
+        "receipt NX-7S9X-TS: rejected, chain #4, signed ledger-dev",
+        "Jira comment (receipt) recorded by the local sink"
+      ],
+      "error": null
+    },
+    {
+      "key": "DEMO-6",
+      "title": "Deploy checkout 2.4 to staging; health check fails, rolled back",
+      "ok": true,
+      "seconds": 17.168,
+      "checks": [
+        "assigned in Jira → task tsk_01MA6HJNM1Z4R0V3MHWTF2K8KM: TASK_STATE_SUBMITTED",
+        "plan aea4d02c: needs_approval, risk low, now_greenest on eu-1 (carbon: replay)",
+        "approved in the issue panel; the repeat returned the same approval (E1.7)",
+        "task TASK_STATE_FAILED: \"Check checkout 2.4 at /healthz on eu-1-a\" did not succeed: it failed with HEALTH_CHECK_FAILED. Rolled back. A",
+        "receipt NX-0D6D-H8: rolled_back, chain #5, signed ledger-dev",
+        "receipt lists 2 compensation step(s)"
+      ],
+      "error": null
+    },
+    {
+      "key": "DEMO-8",
+      "title": "Deploy checkout 2.3 to production; named approver rejects with a reason",
+      "ok": true,
+      "seconds": 2.064,
+      "checks": [
+        "assigned in Jira → task tsk_01MA6HK6CJFXV2S28KFD59EKYX: TASK_STATE_SUBMITTED",
+        "plan 790b1b66: needs_approval, risk high, now_greenest on eu-1 (carbon: replay)",
+        "self-approval is refused (403)",
+        "Jira comment (approval_request) recorded by the local sink",
+        "the named approver rejected with a reason",
+        "task TASK_STATE_REJECTED: Rejected by an approver: Change window closed for EU production Audit ID NX-HQPJ-RG.",
+        "receipt NX-HQPJ-RG: rejected, chain #6, signed ledger-dev"
+      ],
+      "error": null
+    },
+    {
+      "key": "DEMO-7",
+      "title": "Deploy checkout 2.3 to production for EU customers; named approver approves",
+      "ok": true,
+      "seconds": 18.186,
+      "checks": [
+        "assigned in Jira → task tsk_01MA6HK8D31XGA65VSCANPYEDK: TASK_STATE_SUBMITTED",
+        "plan e5d82277: needs_approval, risk high, now_greenest on eu-1 (carbon: replay)",
+        "self-approval is refused (403)",
+        "Jira comment (approval_request) recorded by the local sink",
+        "an approval bound to the wrong plan hash is refused (409 CONFLICT)",
+        "the named approver approved in the issue panel",
+        "task TASK_STATE_COMPLETED: Deployed checkout 2.3 to production on eu-1. Audit ID NX-FM6G-K9.",
+        "receipt NX-FM6G-K9: succeeded, chain #7, signed ledger-dev"
+      ],
+      "error": null
+    },
+    {
+      "key": "SECURITY",
+      "title": "Authentication, isolation, webhook HMAC, ledger",
+      "ok": true,
+      "seconds": 0.008,
+      "checks": [
+        "A2A without a token: 401",
+        "a test token signed with the wrong key: 401",
+        "another site's receipt ID: 404 (E12.2)",
+        "a run event with a forged HMAC: 401",
+        "receipt chain verified: 8 receipts, All 8 receipts check out."
+      ],
+      "error": null
+    }
+  ]
+}

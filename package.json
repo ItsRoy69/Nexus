@@ -28,7 +28,7 @@
     "dev:secrets": "bash scripts/dev-secrets.sh",
     "dev:up": "bash scripts/dev-up.sh",
     "dev:down": "docker compose down",
-    "e2e": "npm run start -w @nexus/harness --"
+    "e2e": "npm run build -w @nexus/contracts && npm run start -w @nexus/harness --"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
