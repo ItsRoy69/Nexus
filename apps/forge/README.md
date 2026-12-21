@@ -23,11 +23,13 @@ host bridge, never inside a Forge host.
 
 ## Placeholders and sign-off
 
-- **`app.id`** is a zero-UUID placeholder. The team's one-time `forge register` writes the real ARI
-  (see `setup.md`). Never run `forge register` from this work.
+- **`app.id`** is still a zero-UUID placeholder in this checkout. The app owner may have registered
+  the shared app elsewhere; merge its approved ARI from the owner into this manifest before any
+  deployment. Never run `forge register` from this work.
 - **`REMOTE_BASE_URL`** is a manifest environment variable that sets the remote's `baseUrl` at
-  deploy time. Its default, `https://unconfigured.invalid`, never resolves. A dev session points it
-  at its tunnel (`setup.md`). For the customer-managed mode, set it to the customer's own NEXUS URL.
+  deploy time. Its default, `https://unconfigured.invalid`, never resolves. It must be set to a
+  reachable HTTPS NEXUS cloud URL before deployment. This checkout has no session/tunnel runner to
+  set it. For customer-managed mode, it must be the customer's own NEXUS URL.
 - **Scopes, egress and the remote need the team's sign-off before any deploy.** The proposed
   scopes are `read:jira-work`, `write:jira-work`, `read:jira-user`,
   `read:confluence-content.all` and `search:confluence`. Egress is the `nexus-cloud` remote only,

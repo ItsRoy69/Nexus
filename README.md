@@ -108,9 +108,10 @@ health-check failure with rollback, named approval, rejection, and the security 
 
 Not done or not verified yet:
 
-- **Forge app.** It is built, manifest-validated and render-tested, but it has not been registered or
-  deployed to a Jira site: registering is the team's step, and the manifest's app ID is still a
-  placeholder. The local console stands in for its surfaces.
+- **Forge app.** It is built, manifest-validated and render-tested, but this checkout's manifest
+  still has the placeholder app ID and the app has not been deployed to a Jira site. The owner may
+  have registered the shared app elsewhere; merge its approved ARI into this checkout before any
+  deployment. The local console stands in for its surfaces.
 - **Claude planner, Jira and Confluence REST.** These are tested against fake clients only. End-to-end
   runs use the rule planner, the fixture context reader and the local comment sink.
 - **Carbon data.** No live provider is bundled; plans use replayed profiles.

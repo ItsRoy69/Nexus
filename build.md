@@ -32,11 +32,9 @@ Full detail is in [setup.md](setup.md#one-time-team-setup-m1). M1 first does ste
 
 1.2. In `secretspec.toml`, rename the project to `nexus`.
 
-1.3. Register the one shared app, once only, and commit the manifest change through a pull request:
-
-```bash
-./scripts/register.sh
-```
+1.3. Register the one shared app once only, using the app owner's approved Forge CLI workflow from
+`apps/forge`. This checkout has no `scripts/register.sh`. Verify the generated app ARI in
+`apps/forge/manifest.yml` and commit that change through a pull request. Never register another app.
 
 1.4. Rename the starter's agent and keys in the manifest. The agent's name is at most 30 characters.
 
@@ -93,38 +91,23 @@ secretspec config global init
 2.7. Create your personal Forge environment, from `apps/forge`:
 
 ```bash
-forge environments create -e dev-<you>
+forge environments create
 ```
 
-2.8. Set your values, from the repo root:
+Enter `dev-<you>` when prompted.
 
-```bash
-./scripts/env-var-set.sh FORGE_SITE <your-site>.atlassian.net
-```
-
-```bash
-./scripts/env-var-set.sh FORGE_ENVIRONMENT dev-<you>
-```
-
-```bash
-./scripts/env-var-set.sh FORGE_APP_ID <shared-app-uuid>
-```
+2.8. Set the personal Jira site, Forge environment and shared app ID only through the app owner's
+approved workflow. The documented `scripts/env-var-set.sh` helper is not present in this checkout;
+do not guess at deployment configuration or put credentials in `.env`.
 
 2.9. Build and test: `nvm use`, `npm install`, `npm run tools:check`, `npm run build`, `npm test` and `npm run check`. If any of them fail on a fresh `main`, tell the team before you change anything.
 
-2.10. Run your first session. The first one may need the system user change approval:
+2.10. Live Forge/Jira sessions are not currently supported by this checkout. The documented
+`session:start` commands, tunnel runner and environment helpers are absent. The local Compose demo
+uses test tokens and fixture context; it is not a live Jira integration.
 
-```bash
-npm run session:start:approve-system-user-change
-```
-
-After that:
-
-```bash
-npm run session:start
-```
-
-**Done when:** you assign a work item on your own site and see progress in Jira's agent panel.
+**Done when:** local build and test checks pass. Track live Jira readiness separately until the
+app owner provides a reviewed, implemented deployment workflow and verifies it end to end.
 
 From then on, start every task in its own worktree, from `~/code/nexus` ([contribution.md](contribution.md#start-a-task)):
 

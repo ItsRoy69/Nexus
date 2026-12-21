@@ -2,6 +2,19 @@
 
 From an empty laptop to a NEXUS session running on your own Jira site, plus how staging and production are deployed.
 
+## Current status: local stack and live Jira
+
+This checkout supports the Docker Compose local stack and its demo/test flow. It does **not** contain
+the Forge session, tunnel, registration-wrapper or environment-helper scripts described in some of
+the sections below. In particular, `npm run session:start`, `scripts/register.sh`,
+`scripts/env-var.sh` and `scripts/env-var-set.sh` are not defined here.
+
+The supported local Compose cloud service listens on port **8080** (`NEXUS_CLOUD_PORT`, default
+8080; published on `127.0.0.1`). The port **3000** in the old Forge session instructions is stale.
+The Compose stack uses test mode and fixture context; exposing it through a tunnel does not make it
+a verified live-Jira setup. Do not deploy the Forge app until the app ID, manifest permissions and
+a tested backend/tunnel workflow have been approved.
+
 There are three levels, each done once:
 
 | Level | Who | Section |
@@ -18,7 +31,7 @@ There is **one** NEXUS Forge app, registered once by M1. Nobody else registers a
 
 | Where | Forge environment | Jira site | Cloud service URL | Who deploys | Used for |
 |---|---|---|---|---|---|
-| Your laptop | `dev-<you>`, a custom development environment | Your own site | Your session's Cloudflare Quick Tunnel | You, with `npm run session:start` | Daily work |
+| Your laptop | `dev-<you>`, a custom development environment | Your own test site | Not wired up in this checkout | Not currently supported | Forge/Jira development |
 | Staging | `staging` | A staging site, provisioned with a separate team account | The staging cloud service | M1, from `main` | Release candidates; fixes during judging |
 | Production | `production` | The shared team site, and every judge's site through the install link | The production cloud service | M1, from a tagged commit on `main` | Gates, the demo, the video, judging |
 
@@ -52,13 +65,7 @@ Before starting, M1 does steps 1, 2, 3 and 6 of the [personal setup](#personal-s
 
 1. **Create the team repo** from Atlassian's [`explore-forge-remote-agent`](https://github.com/atlassian-labs/explore-forge-remote-agent) starter. Keep its `LICENSE` and notices (Apache-2.0) and its folder names, so its scripts keep working.
 2. **Rename the SecretSpec project.** In `secretspec.toml`, change `[project] name` to `nexus`, so nobody's values clash with a personal copy of the starter.
-3. **Register the one shared app**, once:
-
-   ```bash
-   ./scripts/register.sh
-   ```
-
-   This runs `forge register`, writes the new app's ARI into `apps/forge/manifest.yml` and stores its UUID as your `FORGE_APP_ID`. Commit the manifest change in a pull request. Running `register.sh` again would create a different app, so nobody ever runs it again. M1 then finishes the personal setup like everyone else, with M1's own site.
+3. **Register the one shared app**, once, using the app owner's approved Forge CLI workflow from `apps/forge`. There is no `scripts/register.sh` in this checkout. Verify that registration writes the app ARI into `apps/forge/manifest.yml`, then commit that change in a pull request. Never register a second app or repeat registration.
 4. **Rename the starter's agent and keys** in the manifest to NEXUS ones. The agent's name is at most 30 characters.
 5. **Share the app ID.** The UUID at the end of `ari:cloud:ecosystem::app/<uuid>` in the manifest is what everyone sets as `FORGE_APP_ID`. It isn't a secret.
 6. **Add every teammate as a contributor** to the app in the [developer console](https://developer.atlassian.com/console/myapps/), with permission to deploy.
@@ -120,7 +127,9 @@ secretspec config global init
 
 Pick the **keyring** provider. It keeps each value in your OS keychain under `secretspec/{project}/{profile}/{key}`, keyed by the project name in `secretspec.toml` rather than the folder, so every worktree on your machine sees the same values and you set them once. With the dotenv provider, values live in a git-ignored `.env` next to `secretspec.toml`, so each worktree has its own and you copy it into every new one.
 
-Don't source `.env` yourself. Scripts read values through `scripts/env-var.sh` and set them through `scripts/env-var-set.sh`.
+Do not put real credentials in `.env` or commit it. The documented `scripts/env-var.sh` and
+`scripts/env-var-set.sh` helpers are not present in this checkout, so this SecretSpec workflow is
+not currently connected to the project commands.
 
 ### 7. Create your Forge environment
 
@@ -131,8 +140,10 @@ cd apps/forge
 ```
 
 ```bash
-forge environments create -e dev-<you>
+forge environments create
 ```
+
+Enter `dev-<you>` when prompted.
 
 ```bash
 forge environments list
@@ -142,21 +153,11 @@ forge environments list
 
 ### 8. Set your values
 
-From the repo root of your worktree (`cd ../..` if you're still in `apps/forge`):
-
-```bash
-./scripts/env-var-set.sh FORGE_SITE <your-site>.atlassian.net
-```
-
-```bash
-./scripts/env-var-set.sh FORGE_ENVIRONMENT dev-<you>
-```
-
-```bash
-./scripts/env-var-set.sh FORGE_APP_ID <shared-app-uuid>
-```
-
-The repo's Forge scripts deploy with `--environment "$FORGE_ENVIRONMENT"`, and install, upgrade and uninstall with `--site "$FORGE_SITE"` as well, so these values are what keep your work in your own environment on your own site.
+The intended values are `FORGE_SITE` (your own test site's hostname), `FORGE_ENVIRONMENT`
+(`dev-<you>`) and `FORGE_APP_ID` (the shared app UUID). The documented
+`scripts/env-var-set.sh` helper and Forge deploy/install scripts are not present in this checkout.
+Do not substitute the local Compose `.env` or guess at a deployment command; the owner must provide
+an implemented, reviewed workflow first.
 
 | Value | What it is | Default |
 |---|---|---|
@@ -164,9 +165,10 @@ The repo's Forge scripts deploy with `--environment "$FORGE_ENVIRONMENT"`, and i
 | `FORGE_ENVIRONMENT` | Your personal Forge environment | `development`; change it, because the shared `development` environment is nobody's |
 | `FORGE_APP_ID` | The shared app's UUID, which the remote accepts as the Forge Invocation Token audience | Required |
 | `FORGE_PRODUCT` | The Atlassian product to install into | `jira` |
-| `REMOTE_BASE_URL` | Set by the session to your tunnel's URL, and reset to `https://unconfigured.invalid` when it ends | Don't set it by hand |
+| `REMOTE_BASE_URL` | Public HTTPS URL for the NEXUS cloud, read at Forge deploy time | No supported session currently sets it in this checkout |
 
-**Never run `./scripts/register.sh`.** It creates a new app and rewrites the manifest's app ID for everyone.
+**Never register the shared app again.** A second `forge register` creates a different app. This
+checkout has no `scripts/register.sh`.
 
 ### 9. Build and test
 
@@ -196,42 +198,27 @@ npm run check
 
 These establish your baseline. If any fail on a fresh `main`, say so in the team channel before you change anything.
 
-### 10. Run your first session
+### 10. Live Forge/Jira session (not currently available)
 
-The first deploy to a new environment may need Forge's system user change approval:
+The commands previously documented here (`npm run session:start`,
+`npm run session:start:approve-system-user-change`, `npm run forge:deploy` and
+`npm run forge:upgrade`) are not defined in the root `package.json`. There is no implemented
+session runner to start the backend, open a tunnel, set `REMOTE_BASE_URL`, deploy and install the
+Forge app. The earlier port-3000 instructions are obsolete.
 
-```bash
-npm run session:start:approve-system-user-change
-```
-
-After that:
-
-```bash
-npm run session:start
-```
-
-The session owns the whole stack, in order:
-
-1. Starts the remote on `localhost:3000` in watch mode. It validates Forge Invocation Tokens against `FORGE_APP_ID`.
-2. Opens a Cloudflare Quick Tunnel to port 3000 and stores its URL as `REMOTE_BASE_URL`.
-3. Waits until the remote answers `GET /healthz` through the tunnel.
-4. Deploys the app to your environment. The manifest reads `REMOTE_BASE_URL` at deploy time.
-5. Upgrades your site's installation, or installs it if there is none.
-6. Holds until you press Ctrl+C, then uninstalls the app, stops the tunnel and the remote, and resets `REMOTE_BASE_URL`.
-
-Logs go to `.session/remote.log` and `.session/tunnel.log` in your worktree; follow them with `tail -f`. Changes under `apps/remote/` rebuild and restart the remote without changing the tunnel or the installation.
-
-**Check it works:** on your site, create a work item and assign it to the agent. You should see progress in Jira's agent panel. Until the orchestrator replaces the starter's simulator, the agent is called Agent Simulator and runs its `demo-coding` scenario.
-
-If you change `apps/forge/manifest.yml` while a session runs, deploy and upgrade from another terminal in the same worktree:
+The local Compose stack is a separate, supported demo/test path. It starts the cloud service on
+`http://localhost:8080` and uses local test tokens and fixture context. Its health endpoint can be
+checked from WSL with:
 
 ```bash
-npm run forge:deploy
+curl -i http://localhost:8080/healthz
 ```
 
-```bash
-npm run forge:upgrade
-```
+A healthy response confirms only that the local service is up; it does not confirm Forge can reach
+it or that live Jira authentication works. A live Jira session needs an approved public HTTPS
+backend URL, a correct `REMOTE_BASE_URL` at deploy time, and an end-to-end test of Forge identity
+and Jira/Confluence access. Do not tunnel or deploy until the app owner supplies that verified
+workflow.
 
 ## Every new worktree
 
@@ -245,18 +232,12 @@ cd ~/code/nexus-wt/<dir>
 nvm use && npm install
 ```
 
-Check that your values are visible here:
-
-```bash
-bash scripts/env-var.sh 'echo "$FORGE_SITE $FORGE_ENVIRONMENT $FORGE_APP_ID"'
-```
-
-If it prints your site, your environment and the shared app ID, you're done. If not, your SecretSpec provider stores values per folder: copy them over from your main checkout (`cp ~/code/nexus/.env .env` for dotenv) or set them again with step 8.
+The documented `scripts/env-var.sh` check is not present in this checkout. Confirm the personal
+Forge environment, site and shared app ID with the app owner before attempting any deployment.
 
 ### Running things across worktrees
 
-- **One session per person at a time.** A session uses port 3000, one tunnel, your environment's single installation and your one `REMOTE_BASE_URL`. Stop it with Ctrl+C, and let the teardown finish, before starting a session in another worktree.
-- **While a session runs, deploy only from that worktree.** A deploy from another worktree would point your installation at a tunnel serving different code.
+- **Do not start a Forge session or deploy from this checkout.** The session runner and tunnel lifecycle are not implemented here.
 - **One local stack at a time.** Docker Compose names each stack after its folder, so worktrees get separate containers and volumes, but they share host ports. Run `docker compose down` in one worktree before `docker compose up` in another.
 
 ## Local stack without Jira
@@ -476,15 +457,9 @@ Never add licensing to the manifest or submit a Marketplace listing before judgi
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| FIT validation fails | The remote started with a different `FORGE_APP_ID`, often one created by running `register.sh` | Set `FORGE_APP_ID` to the shared app's UUID and restart the session |
-| No request reaches the remote | The session stopped, or the Quick Tunnel dropped and its URL changed | Restart the session |
-| The app is still installed after a session ended | The terminal closed before teardown finished | The next session repairs it by upgrading, or run `npm run forge:uninstall` |
-| Jira reaches a remote running other code | You deployed from a second worktree while a session ran in the first | Stop both, then run one session from the worktree you're working in |
-| `forge` deploys to `development` or asks which environment | `FORGE_ENVIRONMENT` isn't set in this worktree | Check with `bash scripts/env-var.sh 'echo $FORGE_ENVIRONMENT'`, then set it (step 8) |
+| Forge app cannot reach the backend | No supported live session/tunnel workflow is included in this checkout | Use the local Compose demo only; ask the app owner for an approved live workflow |
 | `forge environments create` or a deploy is refused | You aren't a contributor to the app yet | Ask M1 (one-time setup, step 6) |
 | Install fails because the app is already installed | The site already holds another environment of the app | Use your own site; never install on the shared or staging site |
-| Port 3000 is in use | Another session, or `npm run remote:dev`, is running in another worktree | Stop it; `lsof -i :3000` shows what holds the port |
-| A manifest or scope change doesn't show | The installed app wasn't upgraded | `npm run forge:deploy`, then `npm run forge:upgrade` |
 | `Cannot find module` in a new worktree | `node_modules` is per worktree | `npm install` |
 | The wrong Node version | `nvm use` wasn't run in this shell | `nvm use`; `node -v` should print v24 |
 | Compose fails with a port already allocated | Another worktree's stack is running | `docker compose down` there first |

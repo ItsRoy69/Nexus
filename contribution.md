@@ -24,7 +24,7 @@ Everyone keeps the same layout. The examples use `~/code`; any parent folder wor
 - **The main checkout** only ever runs `git pull --ff-only` and `git worktree` commands. You never edit, build or run sessions in it, so it is always a clean copy of `main`.
 - **A worktree's folder** is its branch name with `/` replaced by `-`: branch `m2/policy-engine` lives in `nexus-wt/m2-policy-engine`.
 - **A branch can be checked out in one worktree at a time.** Git enforces this.
-- **Each worktree has its own** `node_modules`, `.session/` logs, build output and, with SecretSpec's dotenv provider, `.env`.
+- **Each worktree has its own** `node_modules`, build output and, with SecretSpec's dotenv provider, `.env`.
 
 Why worktrees: switching tasks never needs a stash, reviewing a pull request never disturbs your work, and each AI agent gets a folder of its own.
 
@@ -125,7 +125,7 @@ git push --force-with-lease
   - [ ] npm test
   - [ ] go test ./... (Go changes)
   - [ ] npm run e2e -- --target local --scenario all (once the harness lands)
-  - [ ] On my own site with npm run session:start (Forge or A2A changes)
+  - [ ] Live Jira smoke test (blocked until the Forge session/tunnel workflow is implemented and approved)
 
   ## Screenshots
   Light and dark themes, for UI changes
@@ -159,7 +159,8 @@ Before you ask for review:
   cd ../nexus-wt/review-142 && nvm use && npm install
   ```
 
-  Stop your own session before starting one there: one session per person at a time ([setup.md](setup.md#running-things-across-worktrees)). When you're done:
+  Live Forge sessions are not available in this checkout. Stop any local processes or Compose stack
+  started from the review worktree before removing it. When you're done:
 
   ```bash
   cd ~/code/nexus && git worktree remove ../nexus-wt/review-142 && git branch -D review/142
@@ -170,7 +171,8 @@ Before you ask for review:
 
 ## Finish a task
 
-After the pull request merges, stop any session running in the worktree (it would leave an installation behind), then:
+After the pull request merges, stop any local processes or Compose stack started from the worktree,
+then:
 
 ```bash
 cd ~/code/nexus && git pull --ff-only

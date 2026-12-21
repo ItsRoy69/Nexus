@@ -65,13 +65,10 @@ Stay in the area your task names. If the task needs a change in another owner's 
 
 Before you say a task is done, run the build, check and tests for everything you touched, and the goldens once they exist.
 
-`npm run session:start` deploys and installs the app, then holds until Ctrl+C. **Run it only when the person asks**, and first check the environment:
-
-```bash
-bash scripts/env-var.sh 'echo "$FORGE_ENVIRONMENT $FORGE_SITE"'
-```
-
-If the environment is empty, `development`, `staging` or `production`, or the site is the shared team site, don't deploy: stop and ask.
+The documented Forge session command (`npm run session:start`) and environment helper scripts are
+not present in this checkout. Do not substitute manual deploy/install/tunnel commands. Live Jira
+work is blocked until the app owner provides a reviewed, implemented workflow and confirms the
+personal development environment and site.
 
 ## Never
 
