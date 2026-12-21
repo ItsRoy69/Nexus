@@ -43,7 +43,7 @@ func TestTarballIsDeterministic(t *testing.T) {
 	write(t, filepath.Join(a, "node_modules/x/index.js"), "x\n", 0o644)
 	// The same tree written in another order, with other mtimes and non-exec permission bits.
 	write(t, filepath.Join(b, "bin/run"), "#!/bin/sh\n", 0o700)
-	write(t, filepath.Join(b, "server.js"), "console.log(1)\n", 0o600)
+	write(t, filepath.Join(b, "server.js"), "console.log(1)\r\n", 0o600)
 	if err := os.Chtimes(filepath.Join(b, "server.js"), time.Now(), time.Now().Add(-time.Hour)); err != nil {
 		t.Fatal(err)
 	}

@@ -26,7 +26,7 @@
         "artifact": {
           "type": "tarball",
           "ref": "http://artifacts:8090/checkout-2.2.tgz",
-          "sha256": "f60508e24c13c834038cdbb6e81628575323dd496fd1adc6b47c2175f6cfb8d5"
+          "sha256": "33ba0c99f06e2e8f498f693ea578c9ea24aaae168735a3551a178a4051c827dd"
         },
         "releasedAt": "2026-10-06T09:00:00Z"
       },
@@ -35,7 +35,7 @@
         "artifact": {
           "type": "tarball",
           "ref": "http://artifacts:8090/checkout-2.3.tgz",
-          "sha256": "3e0b5398e49dbbd49cab42b7789a21f7dfeaef60195cf93ed86f51fece0d3c4c"
+          "sha256": "46db5244acb58e5f62c61b8bcd3b08e020d1e87cc3f260523321fe3bb196b79e"
         },
         "releasedAt": "2026-11-03T09:00:00Z"
       },
@@ -44,7 +44,7 @@
         "artifact": {
           "type": "tarball",
           "ref": "http://artifacts:8090/checkout-2.4.tgz",
-          "sha256": "9d8953dc9084d971433ccc70cab06fc15f70626846871cbc35a1d3929d0afc5b"
+          "sha256": "d46267fdaf0554ed53cd035239ddd5a2932495232d00c7cc0a6ef4affdc91d7d"
         },
         "releasedAt": "2026-12-01T09:00:00Z"
       }
@@ -75,7 +75,7 @@
         "artifact": {
           "type": "tarball",
           "ref": "http://artifacts:8090/payments-1.8.tgz",
-          "sha256": "f7899ae30f2330d008459e4566ed8dae6b9089645c6409e2972762a294fd0723"
+          "sha256": "55e36dc04497ee350955eb70c7253ec3c86f57b30ac53f442de4def2a8907c9e"
         },
         "releasedAt": "2026-11-17T09:00:00Z"
       }

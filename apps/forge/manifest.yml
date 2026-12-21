@@ -14,7 +14,7 @@
 #                    never resolves, so nothing is sent anywhere until a real URL is set.
 
 app:
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000 # PLACEHOLDER (see above)
+  id: ari:cloud:ecosystem::app/94614420-abe5-4b0c-b9c2-812f83de403a
   runtime:
     name: nodejs22.x
 

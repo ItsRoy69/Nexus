@@ -200,8 +200,9 @@ func Tarball(dir string, extra map[string][]byte, mtime time.Time) ([]byte, erro
 			if err != nil {
 				return err
 			}
+			b = bytes.ReplaceAll(b, []byte("\r\n"), []byte("\n"))
 			mode := int64(0o644)
-			if fi.Mode().Perm()&0o111 != 0 {
+			if strings.HasPrefix(name, "bin/") || strings.HasSuffix(name, ".sh") {
 				mode = 0o755
 			}
 			files[name] = entry{data: b, mode: mode}
